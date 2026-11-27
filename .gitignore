@@ -1,0 +1,26 @@
+# --- Client data: NEVER commit spreadsheets (real client data must not enter the repo)
+*.xlsx
+*.xls
+*.xlsm
+*.xlsb
+*.csv
+~$*
+
+# --- Secrets
+.env
+.env.*
+!.env.example
+
+# --- Node
+node_modules/
+npm-debug.log*
+yarn-error.log*
+dist/
+build/
+coverage/
+
+# --- OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
