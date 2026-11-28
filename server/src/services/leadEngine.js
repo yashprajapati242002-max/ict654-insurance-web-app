@@ -58,6 +58,8 @@ function findCandidates({ customers, policies, renewals, consents, now = today()
     out.push({ customer: c._id, family: c.family, rule, ruleKey, title, reasons, suggestedLine: extra.suggestedLine, requiresConsent, score, scoreBreakdown: breakdown });
   };
 
+  const policyById = new Map(policies.map((p) => [String(p._id), p]));
+
   // RENEWAL_DUE
   for (const r of renewals) {
     if (!['upcoming'].includes(r.status) || r.assignedTo) continue;
@@ -65,7 +67,7 @@ function findCandidates({ customers, policies, renewals, consents, now = today()
     if (days > RENEWAL_WINDOW_DAYS) continue;
     const c = customerById.get(String(r.customer));
     if (!c) continue;
-    const policy = policies.find((p) => String(p._id) === String(r.policy));
+    const policy = policyById.get(String(r.policy));
     const what = policy && policy.productName ? policy.productName : 'Policy';
     push(c, 'RENEWAL_DUE', String(r._id), `${what} renewal due${days < 0 ? ' (overdue)' : ''}`, [days < 0 ? `Was due ${-days} days ago` : `Due in ${days} days`, 'No staff member is assigned'], { daysToDue: days });
   }
