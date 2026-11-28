@@ -8,9 +8,9 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "seed": "node scripts/seed.js",
-    "test": "jest --runInBand",
+    "test": "jest --runInBand --forceExit",
     "test:unit": "jest tests/unit",
-    "test:coverage": "jest --runInBand --coverage"
+    "test:coverage": "jest --runInBand --forceExit --coverage"
   },
   "engines": {
     "node": ">=20"
@@ -42,5 +42,10 @@
     "jest": "^30.5.2",
     "mongodb-memory-server": "^11.4.0",
     "supertest": "^7.3.2"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "8.0.4"
+    }
   }
 }
