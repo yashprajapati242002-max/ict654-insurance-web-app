@@ -5,6 +5,8 @@
 const Customer = require('../models/Customer');
 const Policy = require('../models/Policy');
 const Renewal = require('../models/Renewal');
+const Lead = require('../models/Lead');
+const Consent = require('../models/Consent');
 const { jaroWinkler } = require('../utils/similarity');
 
 const THRESHOLD = 0.92;
@@ -63,12 +65,8 @@ async function mergeCustomers(sourceId, targetId) {
     policies: (await Policy.updateMany({ customer: source._id }, { customer: target._id })).modifiedCount,
     renewals: (await Renewal.updateMany({ customer: source._id }, { customer: target._id })).modifiedCount,
   };
-  // Leads and consents are added in Sprint 3; move them too when those models exist
-  for (const name of ['Lead', 'Consent']) {
-    // eslint-disable-next-line global-require
-    const Model = require('mongoose').models[name];
-    if (Model) moved[name.toLowerCase()] = (await Model.updateMany({ customer: source._id }, { customer: target._id })).modifiedCount;
-  }
+  moved.leads = (await Lead.updateMany({ customer: source._id }, { customer: target._id })).modifiedCount;
+  moved.consents = (await Consent.updateMany({ customer: source._id }, { customer: target._id })).modifiedCount;
   source.mergedInto = target._id;
   source.active = false;
   await Promise.all([source.save(), target.save()]);

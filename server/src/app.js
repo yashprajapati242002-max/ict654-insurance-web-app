@@ -34,6 +34,10 @@ function createApp() {
   api.use('/policies', require('./routes/policies'));
   api.use('/renewals', require('./routes/renewals'));
   api.use('/imports', require('./routes/imports'));
+  api.use('/leads', require('./routes/leads'));
+  api.use('/consents', require('./routes/consents'));
+  api.use('/dashboard', require('./routes/dashboard'));
+  api.use('/audit', require('./routes/audit'));
   app.use('/api', api);
 
   app.use(notFound);

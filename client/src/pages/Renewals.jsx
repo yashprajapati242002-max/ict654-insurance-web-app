@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useApi } from '../lib/useApi';
 import { api } from '../lib/api';
 import { daysUntil, formatAUD, formatMonth, formatPhone, LINE_LABELS } from '../lib/format';
@@ -16,7 +16,8 @@ function DueBadge({ date }) {
 }
 
 export default function Renewals() {
-  const [filters, setFilters] = useState({ status: 'open', mine: '', withinDays: '', line: '', assignedTo: '' });
+  const [params] = useSearchParams();
+  const [filters, setFilters] = useState({ status: 'open', mine: '', withinDays: params.get('withinDays') || '', line: '', assignedTo: params.get('assignedTo') || '' });
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState(null);
   const { data, error, loading, reload } = useApi('/renewals', { ...filters, page, limit: 25 });

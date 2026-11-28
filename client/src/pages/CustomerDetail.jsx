@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useApi } from '../lib/useApi';
 import { api } from '../lib/api';
 import { formatAUD, formatMonth, formatPhone } from '../lib/format';
+import ConsentPanel from '../components/ConsentPanel';
 import RenewalActions, { STATUS_COLOURS, STATUS_LABELS } from '../components/RenewalActions';
 import { Badge, ErrorBanner, Field, Loading, PageHeader } from '../components/ui';
 
@@ -45,7 +46,8 @@ export default function CustomerDetail() {
           {customer.flags?.length > 0 && <div className="mt-3 space-x-1">{customer.flags.map((f) => <Badge key={f} colour="amber">{f}</Badge>)}</div>}
           {customer.notes && <p className="mt-3 text-sm whitespace-pre-line text-slate-600">{customer.notes}</p>}
         </section>
-        <section className="card p-5 lg:col-span-2" aria-labelledby="family-h">
+        <ConsentPanel customerId={customer._id} />
+        <section className="card p-5" aria-labelledby="family-h">
           <h2 id="family-h" className="mb-3 font-semibold">Family members</h2>
           {relatives.length ? (
             <ul className="divide-y divide-slate-100 text-sm">

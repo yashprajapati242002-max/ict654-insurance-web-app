@@ -5,12 +5,14 @@ import { useAuth } from '../auth/AuthContext';
 const NAV = [
   { to: '/', label: 'Dashboard', end: true },
   { to: '/renewals', label: 'Renewals' },
+  { to: '/leads', label: 'Leads' },
   { to: '/customers', label: 'Customers' },
   { to: '/duplicates', label: 'Possible duplicates' },
   { to: '/policies', label: 'Policies' },
   { to: '/insurers', label: 'Insurers & products' },
   { to: '/import', label: 'Import Excel', admin: true },
   { to: '/users', label: 'Staff accounts', admin: true },
+  { to: '/audit', label: 'Audit log', admin: true },
 ];
 
 export default function Layout() {
