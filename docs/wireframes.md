@@ -1,8 +1,8 @@
 # Wireframes and user flows (Gantt 2.4)
 
-Low-fidelity wireframes for the main screens, drawn in greys so the discussion stays on layout and content, not colour. Each one has numbered annotations that explain the design decision and the backlog rule behind it. They match the routes in `client/src/App.jsx`; where a wireframe proposes something not yet built, the annotation says so.
+Low-fidelity wireframes of the main screens of PolicyNest. They follow the screens of the team's existing app (Dashboard, My Desk, Renewals, Family Groups, Commission) and add the capstone screens (Leads, Import). Menu items marked * are capstone additions. All names and amounts are placeholders, never register data.
 
-Sources are plain HTML in `docs/design/src/` (`wf-*.html` with `wireframe.css`); run `node docs/design/src/render.js` to regenerate the PNGs.
+Sources are HTML in `docs/design/src/` (`wf-*.html` with `wireframe.css`); `node docs/design/src/render.js` regenerates the PNGs.
 
 ## User flows
 
@@ -10,50 +10,42 @@ Sources are plain HTML in `docs/design/src/` (`wf-*.html` with `wireframe.css`);
 
 ## Screens
 
-| ID | Screen | Route | Who |
+| ID | Screen | Route | Roles |
 |---|---|---|---|
-| W1 | [Login](design/wf-01-login.png) | `/login` | everyone |
-| W2 | [Dashboard](design/wf-02-dashboard.png) | `/` | staff, admin |
-| W3 | [Renewals pipeline with update panel](design/wf-03-renewals.png) | `/renewals` | staff, admin |
-| W4 | [Leads workspace](design/wf-04-leads.png) | `/leads` | staff, admin |
-| W5 | [Customer record](design/wf-05-customer.png) | `/customers/:id` | staff, admin |
-| W6 | [Import Excel](design/wf-06-import.png) | `/import` | admin |
-| W7 | [Renewals on a phone](design/wf-07-mobile.png) | `/renewals` at 390 px | staff |
+| W1 | [Staff login](design/wf-01-login.png) | `/admin/login` | all staff |
+| W2 | [Dashboard overview](design/wf-02-dashboard.png) | `/admin` | owner, manager |
+| W3 | [My Desk](design/wf-03-mydesk.png) | `/admin/renewal-desk` | renewal employee (also owner, manager) |
+| W4 | [Renewals with quotations](design/wf-04-renewals.png) | `/admin/renewals` | owner, manager, renewal employee |
+| W5 | [Family group detail](design/wf-05-group.png) | `/admin/groups` | owner, manager, collection employee |
+| W6 | [Commission and contests](design/wf-06-commission.png) | `/admin/commission` | owner, manager |
+| W7 | [Leads](design/wf-07-leads.png) * | `/admin/leads` | owner, manager |
+| W8 | [Import Excel](design/wf-08-import.png) * | `/admin/import` | owner, manager |
 
-### W1 Login
+### W1 Staff login
 ![W1](design/wf-01-login.png)
-### W2 Dashboard
+### W2 Dashboard overview
 ![W2](design/wf-02-dashboard.png)
-### W3 Renewals
-![W3](design/wf-03-renewals.png)
-### W4 Leads
-![W4](design/wf-04-leads.png)
-### W5 Customer record
-![W5](design/wf-05-customer.png)
-### W6 Import Excel
-![W6](design/wf-06-import.png)
-### W7 Mobile
-![W7](design/wf-07-mobile.png)
+### W3 My Desk
+![W3](design/wf-03-mydesk.png)
+### W4 Renewals
+![W4](design/wf-04-renewals.png)
+### W5 Family group
+![W5](design/wf-05-group.png)
+### W6 Commission
+![W6](design/wf-06-commission.png)
+### W7 Leads
+![W7](design/wf-07-leads.png)
+### W8 Import Excel
+![W8](design/wf-08-import.png)
 
 ## Design system
 
-The wireframes become the built screens through one small set of Tailwind tokens and components in `client/src/index.css`.
+The app keeps its Tailwind setup and navy brand colour (`#1a2d70`), Inter font and toast notifications. Changes for the capstone:
 
-| Token or component | Value | Use |
-|---|---|---|
-| Brand colours | teal `brand-600 #0d9488`, `brand-700 #0f766e`, `brand-900 #134e4a` | sidebar, primary buttons, focus ring |
-| Neutrals | Tailwind slate | text, borders, page background `slate-50` |
-| Font | Inter, then system sans-serif | all text |
-| `.btn-primary` / `.btn-secondary` / `.btn-danger` | one primary action per screen; danger only for deactivate | |
-| `.input`, `.label`, `Field` | label above every field, hint below | forms |
-| `.card`, `StatCard`, `PageHeader`, `Badge` | shared components in `components/ui.jsx` | layout |
-| `.table` | uppercase small headers, row hover | every list |
-| Formatting | `formatAUD`, `formatDate` (DD/MM/YYYY), `formatPhone` (+61) | every number, date and phone |
+* One formatting helper for Australia: AUD, DD/MM/YYYY, +61 phone display, Australia/Sydney times.
+* Product line chips use Australian lines (health, car, motorcycle, commercial vehicle, PA, life, home, SME).
+* Urgency colours on renewal cards (red under 7 days, orange 7 to 15, green later, grey expired) always paired with a text badge (“2d left”), so colour is never the only signal.
 
 ## Accessibility (WCAG 2.2 AA targets)
 
-* Skip-to-content link, one `h1` per page, headings on every card, landmark `nav` and `main`.
-* Labels tied to inputs; errors use `role="alert"`; visible focus ring (`brand-600`).
-* Text contrast at least 4.5:1 (slate-800 on white, white on brand-900).
-* Charts have headings and a table of the same numbers.
-* Sidebar collapses to a Menu button with `aria-expanded` below 768 px.
+Visible labels and focus ring on every field, errors announced to screen readers, text contrast at least 4.5:1, a heading on every card, charts with a text summary, and touch targets at least 24 px.

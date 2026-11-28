@@ -12,6 +12,8 @@ node docs/design/src/render.js wf-03       # just one
 |---|---|---|
 | `architecture.png` | 2.3 | [architecture.md](../architecture.md) |
 | `er-diagram.png` | 2.3 | [database-schema.md](../database-schema.md) |
-| `user-flows.png`, `wf-01` … `wf-07` | 2.4 | [wireframes.md](../wireframes.md) |
+| `user-flows.png`, `wf-01` … `wf-08` | 2.4 | [wireframes.md](../wireframes.md) |
 
 Wireframes use placeholder names (Customer A, Staff A, $0,000) only, never data from the register.
+
+`er_diagram.py` writes `src/er-diagram.svg`; the other SVGs and the wireframe HTML are edited by hand.

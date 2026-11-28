@@ -1,337 +1,481 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1130" viewBox="0 0 1500 1130" font-family="Inter, Segoe UI, Arial, sans-serif">
-<rect width="100%" height="100%" fill="#fff"/>
-<text x="40" y="44" font-size="24" font-weight="700" fill="#134e4a">PolicyNest database schema (ER diagram)</text>
-<text x="40" y="68" font-size="13" fill="#334155">MongoDB, 11 collections, generated from server/src/models. Arrows point from the referencing field to the referenced collection; labels give cardinality. Gantt 2.3</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1700" viewBox="0 0 1900 1700" font-family="Inter, Segoe UI, Arial, sans-serif"><rect width="100%" height="100%" fill="#fff"/>
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
-<path d="M420,170 L340,170" fill="none" stroke="#475569" stroke-width="1.5"  marker-end="url(#ar)"/>
-<text x="425" y="165" font-size="12" font-weight="700" fill="#0f172a">N</text>
-<text x="345" y="164" font-size="12" font-weight="700" fill="#0f172a">1</text>
-<path d="M800,170 L720,170" fill="none" stroke="#475569" stroke-width="1.5"  marker-end="url(#ar)"/>
-<text x="805" y="165" font-size="12" font-weight="700" fill="#0f172a">N</text>
-<text x="725" y="164" font-size="12" font-weight="700" fill="#0f172a">1</text>
-<path d="M1200,110 L1200,92 L680,92 L680,110" fill="none" stroke="#475569" stroke-width="1.5"  marker-end="url(#ar)"/>
-<text x="1205" y="105" font-size="12" font-weight="700" fill="#0f172a">N</text>
-<text x="685" y="104" font-size="12" font-weight="700" fill="#0f172a">1</text>
-<path d="M570,560 L570,380" fill="none" stroke="#475569" stroke-width="1.5"  marker-end="url(#ar)"/>
-<text x="575" y="555" font-size="12" font-weight="700" fill="#0f172a">N</text>
-<text x="575" y="374" font-size="12" font-weight="700" fill="#0f172a">1</text>
-<path d="M420,680 L340,680" fill="none" stroke="#475569" stroke-width="1.5"  marker-end="url(#ar)"/>
-<text x="425" y="675" font-size="12" font-weight="700" fill="#0f172a">N</text>
-<text x="345" y="674" font-size="12" font-weight="700" fill="#0f172a">1</text>
-<path d="M420,780 L380,780 L380,910 L340,910" fill="none" stroke="#475569" stroke-width="1.5"  marker-end="url(#ar)"/>
-<text x="425" y="775" font-size="12" font-weight="700" fill="#0f172a">N</text>
-<text x="345" y="904" font-size="12" font-weight="700" fill="#0f172a">1</text>
-<path d="M800,640 L720,640" fill="none" stroke="#475569" stroke-width="1.5"  marker-end="url(#ar)"/>
-<text x="805" y="635" font-size="12" font-weight="700" fill="#0f172a">N</text>
-<text x="725" y="634" font-size="12" font-weight="700" fill="#0f172a">1</text>
-<path d="M1100,730 L1160,730" fill="none" stroke="#475569" stroke-width="1.5"  marker-end="url(#ar)"/>
-<text x="1105" y="725" font-size="12" font-weight="700" fill="#0f172a">N</text>
-<text x="1165" y="724" font-size="12" font-weight="700" fill="#0f172a">0..1</text>
-<path d="M1310,418 L1310,640" fill="none" stroke="#475569" stroke-width="1.5"  marker-end="url(#ar)"/>
-<text x="1315" y="413" font-size="12" font-weight="700" fill="#0f172a">N</text>
-<text x="1315" y="634" font-size="12" font-weight="700" fill="#0f172a">0..1</text>
-<path d="M570,887 L570,940" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar)"/>
-<text x="575" y="882" font-size="12" font-weight="700" fill="#0f172a">N</text>
-<text x="575" y="934" font-size="12" font-weight="700" fill="#0f172a">0..1</text>
-<path d="M1100,1010 L1190,1010 L1190,853" fill="none" stroke="#475569" stroke-width="1.5"  marker-end="url(#ar)"/>
-<text x="1105" y="1005" font-size="12" font-weight="700" fill="#0f172a">N</text>
-<text x="1195" y="847" font-size="12" font-weight="700" fill="#0f172a">0..1</text>
-<rect x="40" y="110" width="300" height="137" rx="8" fill="#fff" stroke="#334155" stroke-width="1.4"/>
-<path d="M40,118 a8,8 0 0 1 8,-8 h284 a8,8 0 0 1 8,8 v26 h-300 z" fill="#134e4a"/>
-<text x="52" y="132" font-size="15" font-weight="700" fill="#fff">Family</text>
-<text x="328" y="132" font-size="11.5" fill="#ccfbf1" text-anchor="end">families</text>
-<text x="50" y="159" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
-<text x="80" y="159" font-size="12" font-weight="600" fill="#0f172a">_id</text>
-<text x="330" y="159" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
-<text x="50" y="178" font-size="9.5" font-weight="700" fill="#7c3aed">UK</text>
-<text x="80" y="178" font-size="12" font-weight="600" fill="#0f172a">code</text>
-<text x="330" y="178" font-size="10.5" fill="#475569" text-anchor="end">String, unique, upper</text>
-<text x="80" y="197" font-size="12" font-weight="600" fill="#0f172a">name</text>
-<text x="330" y="197" font-size="10.5" fill="#475569" text-anchor="end">String</text>
-<text x="80" y="216" font-size="12" font-weight="600" fill="#0f172a">notes</text>
-<text x="330" y="216" font-size="10.5" fill="#475569" text-anchor="end">String</text>
-<text x="80" y="235" font-size="12" font-weight="600" fill="#0f172a">createdAt / updatedAt</text>
-<text x="330" y="235" font-size="10.5" fill="#475569" text-anchor="end">Date</text>
-<rect x="420" y="110" width="300" height="270" rx="8" fill="#fff" stroke="#334155" stroke-width="1.4"/>
-<path d="M420,118 a8,8 0 0 1 8,-8 h284 a8,8 0 0 1 8,8 v26 h-300 z" fill="#134e4a"/>
-<text x="432" y="132" font-size="15" font-weight="700" fill="#fff">Customer</text>
-<text x="708" y="132" font-size="11.5" fill="#ccfbf1" text-anchor="end">customers</text>
-<text x="430" y="159" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
-<text x="460" y="159" font-size="12" font-weight="600" fill="#0f172a">_id</text>
-<text x="710" y="159" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
-<text x="430" y="178" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="460" y="178" font-size="12" font-weight="600" fill="#0f172a">family</text>
-<text x="710" y="178" font-size="10.5" fill="#475569" text-anchor="end">→ Family</text>
-<text x="460" y="197" font-size="12" font-weight="600" fill="#0f172a">title</text>
-<text x="710" y="197" font-size="10.5" fill="#475569" text-anchor="end">String</text>
-<text x="460" y="216" font-size="12" font-weight="600" fill="#0f172a">fullName</text>
-<text x="710" y="216" font-size="10.5" fill="#475569" text-anchor="end">String, required</text>
-<text x="430" y="235" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
-<text x="460" y="235" font-size="12" font-weight="600" fill="#0f172a">nameKey</text>
-<text x="710" y="235" font-size="10.5" fill="#475569" text-anchor="end">String (matching)</text>
-<text x="460" y="254" font-size="12" font-weight="600" fill="#0f172a">isBusiness</text>
-<text x="710" y="254" font-size="10.5" fill="#475569" text-anchor="end">Boolean</text>
-<text x="430" y="273" font-size="9.5" font-weight="700" fill="#2563eb">EMB</text>
-<text x="460" y="273" font-size="12" font-weight="600" fill="#0f172a">phones[]</text>
-<text x="710" y="273" font-size="10.5" fill="#475569" text-anchor="end">raw, e164, display, type, valid,…</text>
-<text x="460" y="292" font-size="12" font-weight="600" fill="#0f172a">email</text>
-<text x="710" y="292" font-size="10.5" fill="#475569" text-anchor="end">String, lower</text>
-<text x="460" y="311" font-size="12" font-weight="600" fill="#0f172a">referrerCode · agency</text>
-<text x="710" y="311" font-size="10.5" fill="#475569" text-anchor="end">String</text>
-<text x="460" y="330" font-size="12" font-weight="600" fill="#0f172a">notes · flags[]</text>
-<text x="710" y="330" font-size="10.5" fill="#475569" text-anchor="end">String</text>
-<text x="430" y="349" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="460" y="349" font-size="12" font-weight="600" fill="#0f172a">mergedInto</text>
-<text x="710" y="349" font-size="10.5" fill="#475569" text-anchor="end">→ Customer</text>
-<text x="460" y="368" font-size="12" font-weight="600" fill="#0f172a">active</text>
-<text x="710" y="368" font-size="10.5" fill="#475569" text-anchor="end">Boolean</text>
-<rect x="800" y="110" width="300" height="175" rx="8" fill="#fff" stroke="#334155" stroke-width="1.4"/>
-<path d="M800,118 a8,8 0 0 1 8,-8 h284 a8,8 0 0 1 8,8 v26 h-300 z" fill="#134e4a"/>
-<text x="812" y="132" font-size="15" font-weight="700" fill="#fff">Consent</text>
-<text x="1088" y="132" font-size="11.5" fill="#ccfbf1" text-anchor="end">consents</text>
-<text x="810" y="159" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
-<text x="840" y="159" font-size="12" font-weight="600" fill="#0f172a">_id</text>
-<text x="1090" y="159" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
-<text x="810" y="178" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="840" y="178" font-size="12" font-weight="600" fill="#0f172a">customer</text>
-<text x="1090" y="178" font-size="10.5" fill="#475569" text-anchor="end">→ Customer, required</text>
-<text x="840" y="197" font-size="12" font-weight="600" fill="#0f172a">channel</text>
-<text x="1090" y="197" font-size="10.5" fill="#475569" text-anchor="end">phone | sms | email</text>
-<text x="840" y="216" font-size="12" font-weight="600" fill="#0f172a">status</text>
-<text x="1090" y="216" font-size="10.5" fill="#475569" text-anchor="end">granted | withdrawn</text>
-<text x="840" y="235" font-size="12" font-weight="600" fill="#0f172a">source · note</text>
-<text x="1090" y="235" font-size="10.5" fill="#475569" text-anchor="end">String</text>
-<text x="810" y="254" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="840" y="254" font-size="12" font-weight="600" fill="#0f172a">recordedBy</text>
-<text x="1090" y="254" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
-<text x="810" y="273" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
-<text x="840" y="273" font-size="12" font-weight="600" fill="#0f172a">at</text>
-<text x="1090" y="273" font-size="10.5" fill="#475569" text-anchor="end">Date</text>
-<rect x="1160" y="110" width="300" height="308" rx="8" fill="#fff" stroke="#334155" stroke-width="1.4"/>
-<path d="M1160,118 a8,8 0 0 1 8,-8 h284 a8,8 0 0 1 8,8 v26 h-300 z" fill="#134e4a"/>
-<text x="1172" y="132" font-size="15" font-weight="700" fill="#fff">Lead</text>
-<text x="1448" y="132" font-size="11.5" fill="#ccfbf1" text-anchor="end">leads</text>
-<text x="1170" y="159" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
-<text x="1200" y="159" font-size="12" font-weight="600" fill="#0f172a">_id</text>
-<text x="1450" y="159" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
-<text x="1170" y="178" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="1200" y="178" font-size="12" font-weight="600" fill="#0f172a">customer</text>
-<text x="1450" y="178" font-size="10.5" fill="#475569" text-anchor="end">→ Customer, required</text>
-<text x="1170" y="197" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="1200" y="197" font-size="12" font-weight="600" fill="#0f172a">family</text>
-<text x="1450" y="197" font-size="10.5" fill="#475569" text-anchor="end">→ Family</text>
-<text x="1170" y="216" font-size="9.5" font-weight="700" fill="#7c3aed">UK</text>
-<text x="1200" y="216" font-size="12" font-weight="600" fill="#0f172a">rule</text>
-<text x="1450" y="216" font-size="10.5" fill="#475569" text-anchor="end">RENEWAL_DUE | CROSS_SELL_GAP | L…</text>
-<text x="1170" y="235" font-size="9.5" font-weight="700" fill="#7c3aed">UK</text>
-<text x="1200" y="235" font-size="12" font-weight="600" fill="#0f172a">ruleKey</text>
-<text x="1450" y="235" font-size="10.5" fill="#475569" text-anchor="end">String (unique with rule)</text>
-<text x="1200" y="254" font-size="12" font-weight="600" fill="#0f172a">title · reasons[]</text>
-<text x="1450" y="254" font-size="10.5" fill="#475569" text-anchor="end">String</text>
-<text x="1200" y="273" font-size="12" font-weight="600" fill="#0f172a">suggestedLine</text>
-<text x="1450" y="273" font-size="10.5" fill="#475569" text-anchor="end">String</text>
-<text x="1170" y="292" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
-<text x="1200" y="292" font-size="12" font-weight="600" fill="#0f172a">score</text>
-<text x="1450" y="292" font-size="10.5" fill="#475569" text-anchor="end">Number 0–100</text>
-<text x="1170" y="311" font-size="9.5" font-weight="700" fill="#2563eb">EMB</text>
-<text x="1200" y="311" font-size="12" font-weight="600" fill="#0f172a">scoreBreakdown[]</text>
-<text x="1450" y="311" font-size="10.5" fill="#475569" text-anchor="end">factor, points, reason</text>
-<text x="1200" y="330" font-size="12" font-weight="600" fill="#0f172a">requiresConsent</text>
-<text x="1450" y="330" font-size="10.5" fill="#475569" text-anchor="end">Boolean</text>
-<text x="1200" y="349" font-size="12" font-weight="600" fill="#0f172a">status</text>
-<text x="1450" y="349" font-size="10.5" fill="#475569" text-anchor="end">new | assigned | contacted | won…</text>
-<text x="1170" y="368" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="1200" y="368" font-size="12" font-weight="600" fill="#0f172a">assignedTo</text>
-<text x="1450" y="368" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
-<text x="1170" y="387" font-size="9.5" font-weight="700" fill="#2563eb">EMB</text>
-<text x="1200" y="387" font-size="12" font-weight="600" fill="#0f172a">outcome</text>
-<text x="1450" y="387" font-size="10.5" fill="#475569" text-anchor="end">result, note, at, by → User</text>
-<text x="1170" y="406" font-size="9.5" font-weight="700" fill="#2563eb">EMB</text>
-<text x="1200" y="406" font-size="12" font-weight="600" fill="#0f172a">activity[]</text>
-<text x="1450" y="406" font-size="10.5" fill="#475569" text-anchor="end">at, byName, action, note</text>
-<rect x="40" y="560" width="300" height="175" rx="8" fill="#fff" stroke="#334155" stroke-width="1.4"/>
-<path d="M40,568 a8,8 0 0 1 8,-8 h284 a8,8 0 0 1 8,8 v26 h-300 z" fill="#134e4a"/>
-<text x="52" y="582" font-size="15" font-weight="700" fill="#fff">Insurer</text>
-<text x="328" y="582" font-size="11.5" fill="#ccfbf1" text-anchor="end">insurers</text>
-<text x="50" y="609" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="40" y="46" font-size="26" font-weight="700" fill="#1a2d70">PolicyNest database schema (ER diagram)</text>
+<text x="40" y="74" font-size="14" fill="#334155">MongoDB. Navy headers: collections already in the team’s app (backend/src/models). Orange headers: capstone additions. Every “→” field is a reference; lines show the main ones with cardinality. Gantt 2.3</text>
+<line x1="949" y1="560" x2="949" y2="333" stroke="#475569" stroke-width="1.6"  marker-end="url(#ar)"/>
+<text x="955" y="554" font-size="13" font-weight="700" fill="#0f172a">N</text>
+<text x="955" y="325" font-size="13" font-weight="700" fill="#0f172a">1</text>
+<line x1="1156" y1="237" x2="1114" y2="235" stroke="#475569" stroke-width="1.6"  marker-end="url(#ar)"/>
+<text x="1162" y="231" font-size="13" font-weight="700" fill="#0f172a">N</text>
+<text x="1120" y="227" font-size="13" font-weight="700" fill="#0f172a">1</text>
+<line x1="742" y1="216" x2="784" y2="218" stroke="#475569" stroke-width="1.6"  marker-end="url(#ar)"/>
+<text x="748" y="210" font-size="13" font-weight="700" fill="#0f172a">N</text>
+<text x="790" y="210" font-size="13" font-weight="700" fill="#0f172a">1</text>
+<line x1="742" y1="692" x2="784" y2="698" stroke="#475569" stroke-width="1.6"  marker-end="url(#ar)"/>
+<text x="748" y="686" font-size="13" font-weight="700" fill="#0f172a">N</text>
+<text x="790" y="690" font-size="13" font-weight="700" fill="#0f172a">1</text>
+<line x1="1156" y1="692" x2="1114" y2="698" stroke="#475569" stroke-width="1.6"  marker-end="url(#ar)"/>
+<text x="1162" y="686" font-size="13" font-weight="700" fill="#0f172a">N</text>
+<text x="1120" y="690" font-size="13" font-weight="700" fill="#0f172a">1</text>
+<line x1="678" y1="1010" x2="794" y2="887" stroke="#475569" stroke-width="1.6"  marker-end="url(#ar)"/>
+<text x="684" y="1004" font-size="13" font-weight="700" fill="#0f172a">N</text>
+<text x="800" y="879" font-size="13" font-weight="700" fill="#0f172a">1</text>
+<line x1="1214" y1="1010" x2="1100" y2="887" stroke="#475569" stroke-width="1.6"  marker-end="url(#ar)"/>
+<text x="1220" y="1004" font-size="13" font-weight="700" fill="#0f172a">N</text>
+<text x="1106" y="879" font-size="13" font-weight="700" fill="#0f172a">1</text>
+<line x1="1409" y1="1010" x2="1634" y2="716" stroke="#475569" stroke-width="1.6"  marker-end="url(#ar)"/>
+<text x="1415" y="1004" font-size="13" font-weight="700" fill="#0f172a">N</text>
+<text x="1640" y="708" font-size="13" font-weight="700" fill="#0f172a">0..1</text>
+<line x1="949" y1="1147" x2="949" y2="1380" stroke="#475569" stroke-width="1.6"  marker-end="url(#ar)"/>
+<text x="955" y="1141" font-size="13" font-weight="700" fill="#0f172a">N</text>
+<text x="955" y="1372" font-size="13" font-weight="700" fill="#0f172a">1</text>
+<line x1="742" y1="1468" x2="784" y2="1468" stroke="#475569" stroke-width="1.6"  marker-end="url(#ar)"/>
+<text x="748" y="1462" font-size="13" font-weight="700" fill="#0f172a">N</text>
+<text x="790" y="1460" font-size="13" font-weight="700" fill="#0f172a">1</text>
+<line x1="1156" y1="1473" x2="1114" y2="1472" stroke="#475569" stroke-width="1.6"  marker-end="url(#ar)"/>
+<text x="1162" y="1467" font-size="13" font-weight="700" fill="#0f172a">N</text>
+<text x="1120" y="1464" font-size="13" font-weight="700" fill="#0f172a">1</text>
+<path d="M1074,560 L1074,530 L1693.0,530 L1693.0,257" fill="none" stroke="#475569" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="1080" y="552" font-size="13" font-weight="700">N</text><text x="1699.0" y="275" font-size="13" font-weight="700">1</text>
+<rect x="40" y="120" width="330" height="156" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5" />
+<path d="M40,128 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#1a2d70"/>
+<text x="52" y="142" font-size="15.5" font-weight="700" fill="#fff">Contact</text>
+<text x="358" y="142" font-size="11.5" fill="#e0e7ff" text-anchor="end">contacts</text>
+<text x="49" y="169" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="80" y="169" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="360" y="169" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="80" y="188" font-size="12" font-weight="600" fill="#0f172a">name · phone</text>
+<text x="360" y="188" font-size="10.5" fill="#475569" text-anchor="end">String, required</text>
+<text x="80" y="207" font-size="12" font-weight="600" fill="#0f172a">email</text>
+<text x="360" y="207" font-size="10.5" fill="#475569" text-anchor="end">String</text>
+<text x="80" y="226" font-size="12" font-weight="600" fill="#0f172a">policyType</text>
+<text x="360" y="226" font-size="10.5" fill="#475569" text-anchor="end">String</text>
+<text x="80" y="245" font-size="12" font-weight="600" fill="#0f172a">message</text>
+<text x="360" y="245" font-size="10.5" fill="#475569" text-anchor="end">String, required</text>
+<text x="80" y="264" font-size="12" font-weight="600" fill="#0f172a">status</text>
+<text x="360" y="264" font-size="10.5" fill="#475569" text-anchor="end">new | contacted | closed</text>
+<rect x="412" y="120" width="330" height="175" rx="8" fill="#fff" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="7 3"/>
+<path d="M412,128 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#c2410c"/>
+<text x="424" y="142" font-size="15.5" font-weight="700" fill="#fff">Consent (NEW)</text>
+<text x="730" y="142" font-size="11.5" fill="#e0e7ff" text-anchor="end">consents</text>
+<text x="421" y="169" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="452" y="169" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="732" y="169" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="421" y="188" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="452" y="188" font-size="12" font-weight="600" fill="#0f172a">customerId</text>
+<text x="732" y="188" font-size="10.5" fill="#475569" text-anchor="end">→ Customer</text>
+<text x="452" y="207" font-size="12" font-weight="600" fill="#0f172a">channel</text>
+<text x="732" y="207" font-size="10.5" fill="#475569" text-anchor="end">phone | sms | email</text>
+<text x="452" y="226" font-size="12" font-weight="600" fill="#0f172a">status</text>
+<text x="732" y="226" font-size="10.5" fill="#475569" text-anchor="end">granted | withdrawn</text>
+<text x="452" y="245" font-size="12" font-weight="600" fill="#0f172a">source · note</text>
+<text x="732" y="245" font-size="10.5" fill="#475569" text-anchor="end">String</text>
+<text x="421" y="264" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="452" y="264" font-size="12" font-weight="600" fill="#0f172a">recordedBy</text>
+<text x="732" y="264" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
+<text x="421" y="283" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
+<text x="452" y="283" font-size="12" font-weight="600" fill="#0f172a">at</text>
+<text x="732" y="283" font-size="10.5" fill="#475569" text-anchor="end">Date</text>
+<rect x="784" y="120" width="330" height="213" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5" />
+<path d="M784,128 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#1a2d70"/>
+<text x="796" y="142" font-size="15.5" font-weight="700" fill="#fff">Customer</text>
+<text x="1102" y="142" font-size="11.5" fill="#e0e7ff" text-anchor="end">customers</text>
+<text x="793" y="169" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="824" y="169" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="1104" y="169" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="824" y="188" font-size="12" font-weight="600" fill="#0f172a">name</text>
+<text x="1104" y="188" font-size="10.5" fill="#475569" text-anchor="end">String, required</text>
+<text x="824" y="207" font-size="12" font-weight="600" fill="#0f172a">phone</text>
+<text x="1104" y="207" font-size="10.5" fill="#475569" text-anchor="end">String, required (+61)</text>
+<text x="824" y="226" font-size="12" font-weight="600" fill="#0f172a">email</text>
+<text x="1104" y="226" font-size="10.5" fill="#475569" text-anchor="end">String, lower</text>
+<text x="824" y="245" font-size="12" font-weight="600" fill="#0f172a">dob · address</text>
+<text x="1104" y="245" font-size="10.5" fill="#475569" text-anchor="end">Date · String</text>
+<text x="793" y="264" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
+<text x="824" y="264" font-size="12" font-weight="600" fill="#0f172a">groupCode</text>
+<text x="1104" y="264" font-size="10.5" fill="#475569" text-anchor="end">family group key</text>
+<text x="824" y="283" font-size="12" font-weight="600" fill="#0f172a">notes</text>
+<text x="1104" y="283" font-size="10.5" fill="#475569" text-anchor="end">String</text>
+<text x="793" y="302" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="824" y="302" font-size="12" font-weight="600" fill="#0f172a">createdBy</text>
+<text x="1104" y="302" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
+<text x="793" y="321" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
+<text x="824" y="321" font-size="12" font-weight="600" fill="#0f172a">name+phone+email</text>
+<text x="1104" y="321" font-size="10.5" fill="#475569" text-anchor="end">text index</text>
+<rect x="1156" y="120" width="330" height="251" rx="8" fill="#fff" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="7 3"/>
+<path d="M1156,128 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#c2410c"/>
+<text x="1168" y="142" font-size="15.5" font-weight="700" fill="#fff">Lead (NEW)</text>
+<text x="1474" y="142" font-size="11.5" fill="#e0e7ff" text-anchor="end">leads</text>
+<text x="1165" y="169" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1196" y="169" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="1476" y="169" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="1165" y="188" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="1196" y="188" font-size="12" font-weight="600" fill="#0f172a">customerId</text>
+<text x="1476" y="188" font-size="10.5" fill="#475569" text-anchor="end">→ Customer</text>
+<text x="1196" y="207" font-size="12" font-weight="600" fill="#0f172a">groupCode</text>
+<text x="1476" y="207" font-size="10.5" fill="#475569" text-anchor="end">String</text>
+<text x="1165" y="226" font-size="9.5" font-weight="700" fill="#7c3aed">UK</text>
+<text x="1196" y="226" font-size="12" font-weight="600" fill="#0f172a">rule</text>
+<text x="1476" y="226" font-size="10.5" fill="#475569" text-anchor="end">renewal | cross-sell | lapsed…</text>
+<text x="1165" y="245" font-size="9.5" font-weight="700" fill="#7c3aed">UK</text>
+<text x="1196" y="245" font-size="12" font-weight="600" fill="#0f172a">ruleKey</text>
+<text x="1476" y="245" font-size="10.5" fill="#475569" text-anchor="end">unique with rule</text>
+<text x="1196" y="264" font-size="12" font-weight="600" fill="#0f172a">reasons[]</text>
+<text x="1476" y="264" font-size="10.5" fill="#475569" text-anchor="end">String</text>
+<text x="1165" y="283" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
+<text x="1196" y="283" font-size="12" font-weight="600" fill="#0f172a">score</text>
+<text x="1476" y="283" font-size="10.5" fill="#475569" text-anchor="end">0–100</text>
+<text x="1165" y="302" font-size="9.5" font-weight="700" fill="#2563eb">EMB</text>
+<text x="1196" y="302" font-size="12" font-weight="600" fill="#0f172a">scoreBreakdown[]</text>
+<text x="1476" y="302" font-size="10.5" fill="#475569" text-anchor="end">factor, points, reason</text>
+<text x="1196" y="321" font-size="12" font-weight="600" fill="#0f172a">status</text>
+<text x="1476" y="321" font-size="10.5" fill="#475569" text-anchor="end">new | assigned | contacted | …</text>
+<text x="1165" y="340" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="1196" y="340" font-size="12" font-weight="600" fill="#0f172a">assignedTo</text>
+<text x="1476" y="340" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
+<text x="1165" y="359" font-size="9.5" font-weight="700" fill="#2563eb">EMB</text>
+<text x="1196" y="359" font-size="12" font-weight="600" fill="#0f172a">outcome</text>
+<text x="1476" y="359" font-size="10.5" fill="#475569" text-anchor="end">result, note, at, by</text>
+<rect x="1528" y="120" width="330" height="137" rx="8" fill="#fff" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="7 3"/>
+<path d="M1528,128 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#c2410c"/>
+<text x="1540" y="142" font-size="15.5" font-weight="700" fill="#fff">Insurer (NEW)</text>
+<text x="1846" y="142" font-size="11.5" fill="#e0e7ff" text-anchor="end">insurers</text>
+<text x="1537" y="169" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1568" y="169" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="1848" y="169" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="1537" y="188" font-size="9.5" font-weight="700" fill="#7c3aed">UK</text>
+<text x="1568" y="188" font-size="12" font-weight="600" fill="#0f172a">name</text>
+<text x="1848" y="188" font-size="10.5" fill="#475569" text-anchor="end">String, unique (AU brand)</text>
+<text x="1568" y="207" font-size="12" font-weight="600" fill="#0f172a">lines[]</text>
+<text x="1848" y="207" font-size="10.5" fill="#475569" text-anchor="end">health | motor | life | pa | …</text>
+<text x="1568" y="226" font-size="12" font-weight="600" fill="#0f172a">aliases[]</text>
+<text x="1848" y="226" font-size="10.5" fill="#475569" text-anchor="end">register spellings</text>
+<text x="1568" y="245" font-size="12" font-weight="600" fill="#0f172a">active</text>
+<text x="1848" y="245" font-size="10.5" fill="#475569" text-anchor="end">Boolean</text>
+<rect x="40" y="560" width="330" height="175" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5" />
+<path d="M40,568 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#1a2d70"/>
+<text x="52" y="582" font-size="15.5" font-weight="700" fill="#fff">GroupDocument</text>
+<text x="358" y="582" font-size="11.5" fill="#e0e7ff" text-anchor="end">groupdocuments</text>
+<text x="49" y="609" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
 <text x="80" y="609" font-size="12" font-weight="600" fill="#0f172a">_id</text>
-<text x="330" y="609" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
-<text x="50" y="628" font-size="9.5" font-weight="700" fill="#7c3aed">UK</text>
-<text x="80" y="628" font-size="12" font-weight="600" fill="#0f172a">name</text>
-<text x="330" y="628" font-size="10.5" fill="#475569" text-anchor="end">String, unique (brand)</text>
-<text x="80" y="647" font-size="12" font-weight="600" fill="#0f172a">legalName</text>
-<text x="330" y="647" font-size="10.5" fill="#475569" text-anchor="end">String</text>
-<text x="80" y="666" font-size="12" font-weight="600" fill="#0f172a">lines[]</text>
-<text x="330" y="666" font-size="10.5" fill="#475569" text-anchor="end">HEALTH | MOTOR | LIFE_PA | SME |…</text>
-<text x="80" y="685" font-size="12" font-weight="600" fill="#0f172a">aliases[]</text>
-<text x="330" y="685" font-size="10.5" fill="#475569" text-anchor="end">register spellings, upper</text>
-<text x="80" y="704" font-size="12" font-weight="600" fill="#0f172a">website · contactPhone</text>
-<text x="330" y="704" font-size="10.5" fill="#475569" text-anchor="end">String</text>
-<text x="80" y="723" font-size="12" font-weight="600" fill="#0f172a">active</text>
-<text x="330" y="723" font-size="10.5" fill="#475569" text-anchor="end">Boolean</text>
-<rect x="420" y="560" width="300" height="327" rx="8" fill="#fff" stroke="#334155" stroke-width="1.4"/>
-<path d="M420,568 a8,8 0 0 1 8,-8 h284 a8,8 0 0 1 8,8 v26 h-300 z" fill="#134e4a"/>
-<text x="432" y="582" font-size="15" font-weight="700" fill="#fff">Policy</text>
-<text x="708" y="582" font-size="11.5" fill="#ccfbf1" text-anchor="end">policies</text>
-<text x="430" y="609" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
-<text x="460" y="609" font-size="12" font-weight="600" fill="#0f172a">_id</text>
-<text x="710" y="609" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
-<text x="430" y="628" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="460" y="628" font-size="12" font-weight="600" fill="#0f172a">customer</text>
-<text x="710" y="628" font-size="10.5" fill="#475569" text-anchor="end">→ Customer, required</text>
-<text x="430" y="647" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="460" y="647" font-size="12" font-weight="600" fill="#0f172a">family</text>
-<text x="710" y="647" font-size="10.5" fill="#475569" text-anchor="end">→ Family</text>
-<text x="430" y="666" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="460" y="666" font-size="12" font-weight="600" fill="#0f172a">product</text>
-<text x="710" y="666" font-size="10.5" fill="#475569" text-anchor="end">→ Product</text>
-<text x="460" y="685" font-size="12" font-weight="600" fill="#0f172a">productRaw · line · tier</text>
-<text x="710" y="685" font-size="10.5" fill="#475569" text-anchor="end">String</text>
-<text x="430" y="704" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="460" y="704" font-size="12" font-weight="600" fill="#0f172a">insurer</text>
-<text x="710" y="704" font-size="10.5" fill="#475569" text-anchor="end">→ Insurer</text>
-<text x="460" y="723" font-size="12" font-weight="600" fill="#0f172a">insurerRaw</text>
-<text x="710" y="723" font-size="10.5" fill="#475569" text-anchor="end">String (as in register)</text>
-<text x="460" y="742" font-size="12" font-weight="600" fill="#0f172a">insurerMatch</text>
-<text x="710" y="742" font-size="10.5" fill="#475569" text-anchor="end">exact | fuzzy | unmapped | blank…</text>
-<text x="460" y="761" font-size="12" font-weight="600" fill="#0f172a">vehicle</text>
-<text x="710" y="761" font-size="10.5" fill="#475569" text-anchor="end">String, upper</text>
-<text x="460" y="780" font-size="12" font-weight="600" fill="#0f172a">premium</text>
-<text x="710" y="780" font-size="10.5" fill="#475569" text-anchor="end">Number (AUD / year)</text>
-<text x="460" y="799" font-size="12" font-weight="600" fill="#0f172a">lastRenewalMonth</text>
-<text x="710" y="799" font-size="10.5" fill="#475569" text-anchor="end">Date</text>
-<text x="430" y="818" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
-<text x="460" y="818" font-size="12" font-weight="600" fill="#0f172a">status</text>
-<text x="710" y="818" font-size="10.5" fill="#475569" text-anchor="end">active | lapsed | cancelled | su…</text>
-<text x="460" y="837" font-size="12" font-weight="600" fill="#0f172a">remarks[] · flags[]</text>
-<text x="710" y="837" font-size="10.5" fill="#475569" text-anchor="end">String</text>
-<text x="430" y="856" font-size="9.5" font-weight="700" fill="#7c3aed">UK</text>
-<text x="460" y="856" font-size="12" font-weight="600" fill="#0f172a">importKey</text>
-<text x="710" y="856" font-size="10.5" fill="#475569" text-anchor="end">String, unique sparse</text>
-<text x="430" y="875" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="460" y="875" font-size="12" font-weight="600" fill="#0f172a">source</text>
-<text x="710" y="875" font-size="10.5" fill="#475569" text-anchor="end">batch → ImportBatch, sheet, row</text>
-<rect x="800" y="560" width="300" height="270" rx="8" fill="#fff" stroke="#334155" stroke-width="1.4"/>
-<path d="M800,568 a8,8 0 0 1 8,-8 h284 a8,8 0 0 1 8,8 v26 h-300 z" fill="#134e4a"/>
-<text x="812" y="582" font-size="15" font-weight="700" fill="#fff">Renewal</text>
-<text x="1088" y="582" font-size="11.5" fill="#ccfbf1" text-anchor="end">renewals</text>
-<text x="810" y="609" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
-<text x="840" y="609" font-size="12" font-weight="600" fill="#0f172a">_id</text>
-<text x="1090" y="609" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
-<text x="810" y="628" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="840" y="628" font-size="12" font-weight="600" fill="#0f172a">policy</text>
-<text x="1090" y="628" font-size="10.5" fill="#475569" text-anchor="end">→ Policy, required</text>
-<text x="810" y="647" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="840" y="647" font-size="12" font-weight="600" fill="#0f172a">customer</text>
-<text x="1090" y="647" font-size="10.5" fill="#475569" text-anchor="end">→ Customer, required</text>
-<text x="810" y="666" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="840" y="666" font-size="12" font-weight="600" fill="#0f172a">family</text>
-<text x="1090" y="666" font-size="10.5" fill="#475569" text-anchor="end">→ Family</text>
-<text x="810" y="685" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
-<text x="840" y="685" font-size="12" font-weight="600" fill="#0f172a">dueDate</text>
-<text x="1090" y="685" font-size="10.5" fill="#475569" text-anchor="end">Date, required</text>
-<text x="810" y="704" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
-<text x="840" y="704" font-size="12" font-weight="600" fill="#0f172a">status</text>
-<text x="1090" y="704" font-size="10.5" fill="#475569" text-anchor="end">upcoming | contacted | quoted | …</text>
-<text x="810" y="723" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="840" y="723" font-size="12" font-weight="600" fill="#0f172a">assignedTo</text>
-<text x="1090" y="723" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
-<text x="840" y="742" font-size="12" font-weight="600" fill="#0f172a">assignedToName/Date</text>
-<text x="1090" y="742" font-size="10.5" fill="#475569" text-anchor="end">register name, Date</text>
-<text x="840" y="761" font-size="12" font-weight="600" fill="#0f172a">premium · previousPremium</text>
-<text x="1090" y="761" font-size="10.5" fill="#475569" text-anchor="end">Number (AUD)</text>
-<text x="840" y="780" font-size="12" font-weight="600" fill="#0f172a">remindersDone[]</text>
-<text x="1090" y="780" font-size="10.5" fill="#475569" text-anchor="end">Number: 30, 14, 7</text>
-<text x="810" y="799" font-size="9.5" font-weight="700" fill="#2563eb">EMB</text>
-<text x="840" y="799" font-size="12" font-weight="600" fill="#0f172a">history[]</text>
-<text x="1090" y="799" font-size="10.5" fill="#475569" text-anchor="end">at, by → User, action, from, to,…</text>
-<text x="840" y="818" font-size="12" font-weight="600" fill="#0f172a">flags[]</text>
-<text x="1090" y="818" font-size="10.5" fill="#475569" text-anchor="end">String</text>
-<rect x="1160" y="640" width="300" height="213" rx="8" fill="#fff" stroke="#334155" stroke-width="1.4"/>
-<path d="M1160,648 a8,8 0 0 1 8,-8 h284 a8,8 0 0 1 8,8 v26 h-300 z" fill="#134e4a"/>
-<text x="1172" y="662" font-size="15" font-weight="700" fill="#fff">User</text>
-<text x="1448" y="662" font-size="11.5" fill="#ccfbf1" text-anchor="end">users</text>
-<text x="1170" y="689" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
-<text x="1200" y="689" font-size="12" font-weight="600" fill="#0f172a">_id</text>
-<text x="1450" y="689" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
-<text x="1200" y="708" font-size="12" font-weight="600" fill="#0f172a">name</text>
-<text x="1450" y="708" font-size="10.5" fill="#475569" text-anchor="end">String, required</text>
-<text x="1170" y="727" font-size="9.5" font-weight="700" fill="#7c3aed">UK</text>
-<text x="1200" y="727" font-size="12" font-weight="600" fill="#0f172a">email</text>
-<text x="1450" y="727" font-size="10.5" fill="#475569" text-anchor="end">String, unique, lower</text>
-<text x="1200" y="746" font-size="12" font-weight="600" fill="#0f172a">passwordHash</text>
-<text x="1450" y="746" font-size="10.5" fill="#475569" text-anchor="end">bcrypt, select: false</text>
-<text x="1200" y="765" font-size="12" font-weight="600" fill="#0f172a">role</text>
-<text x="1450" y="765" font-size="10.5" fill="#475569" text-anchor="end">admin | staff</text>
-<text x="1200" y="784" font-size="12" font-weight="600" fill="#0f172a">active</text>
-<text x="1450" y="784" font-size="10.5" fill="#475569" text-anchor="end">Boolean</text>
-<text x="1200" y="803" font-size="12" font-weight="600" fill="#0f172a">registerAliases[]</text>
-<text x="1450" y="803" font-size="10.5" fill="#475569" text-anchor="end">GIVEN TO names</text>
-<text x="1200" y="822" font-size="12" font-weight="600" fill="#0f172a">failedLogins · lockUntil</text>
-<text x="1450" y="822" font-size="10.5" fill="#475569" text-anchor="end">lockout, select: false</text>
-<text x="1200" y="841" font-size="12" font-weight="600" fill="#0f172a">lastLoginAt</text>
-<text x="1450" y="841" font-size="10.5" fill="#475569" text-anchor="end">Date</text>
-<rect x="40" y="870" width="300" height="156" rx="8" fill="#fff" stroke="#334155" stroke-width="1.4"/>
-<path d="M40,878 a8,8 0 0 1 8,-8 h284 a8,8 0 0 1 8,8 v26 h-300 z" fill="#134e4a"/>
-<text x="52" y="892" font-size="15" font-weight="700" fill="#fff">Product</text>
-<text x="328" y="892" font-size="11.5" fill="#ccfbf1" text-anchor="end">products</text>
-<text x="50" y="919" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
-<text x="80" y="919" font-size="12" font-weight="600" fill="#0f172a">_id</text>
-<text x="330" y="919" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
-<text x="50" y="938" font-size="9.5" font-weight="700" fill="#7c3aed">UK</text>
-<text x="80" y="938" font-size="12" font-weight="600" fill="#0f172a">code</text>
-<text x="330" y="938" font-size="10.5" fill="#475569" text-anchor="end">String, unique, upper</text>
-<text x="80" y="957" font-size="12" font-weight="600" fill="#0f172a">name</text>
-<text x="330" y="957" font-size="10.5" fill="#475569" text-anchor="end">String, required</text>
-<text x="80" y="976" font-size="12" font-weight="600" fill="#0f172a">line</text>
-<text x="330" y="976" font-size="10.5" fill="#475569" text-anchor="end">HEALTH | MOTOR | LIFE_PA | SME |…</text>
-<text x="80" y="995" font-size="12" font-weight="600" fill="#0f172a">aliases[]</text>
-<text x="330" y="995" font-size="10.5" fill="#475569" text-anchor="end">cleaned register labels</text>
-<text x="80" y="1014" font-size="12" font-weight="600" fill="#0f172a">active</text>
-<text x="330" y="1014" font-size="10.5" fill="#475569" text-anchor="end">Boolean</text>
-<rect x="420" y="940" width="300" height="137" rx="8" fill="#fff" stroke="#334155" stroke-width="1.4"/>
-<path d="M420,948 a8,8 0 0 1 8,-8 h284 a8,8 0 0 1 8,8 v26 h-300 z" fill="#134e4a"/>
-<text x="432" y="962" font-size="15" font-weight="700" fill="#fff">ImportBatch</text>
-<text x="708" y="962" font-size="11.5" fill="#ccfbf1" text-anchor="end">importbatches</text>
-<text x="430" y="989" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
-<text x="460" y="989" font-size="12" font-weight="600" fill="#0f172a">_id</text>
-<text x="710" y="989" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
-<text x="460" y="1008" font-size="12" font-weight="600" fill="#0f172a">fileName</text>
-<text x="710" y="1008" font-size="10.5" fill="#475569" text-anchor="end">String</text>
-<text x="430" y="1027" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="460" y="1027" font-size="12" font-weight="600" fill="#0f172a">uploadedBy</text>
-<text x="710" y="1027" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
-<text x="460" y="1046" font-size="12" font-weight="600" fill="#0f172a">summary</text>
-<text x="710" y="1046" font-size="10.5" fill="#475569" text-anchor="end">Mixed (counts)</text>
-<text x="430" y="1065" font-size="9.5" font-weight="700" fill="#2563eb">EMB</text>
-<text x="460" y="1065" font-size="12" font-weight="600" fill="#0f172a">issues[]</text>
-<text x="710" y="1065" font-size="10.5" fill="#475569" text-anchor="end">sheet, row, field, message, level</text>
-<rect x="800" y="950" width="300" height="156" rx="8" fill="#fff" stroke="#334155" stroke-width="1.4"/>
-<path d="M800,958 a8,8 0 0 1 8,-8 h284 a8,8 0 0 1 8,8 v26 h-300 z" fill="#134e4a"/>
-<text x="812" y="972" font-size="15" font-weight="700" fill="#fff">AuditLog</text>
-<text x="1088" y="972" font-size="11.5" fill="#ccfbf1" text-anchor="end">auditlogs</text>
-<text x="810" y="999" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
-<text x="840" y="999" font-size="12" font-weight="600" fill="#0f172a">_id</text>
-<text x="1090" y="999" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
-<text x="810" y="1018" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
-<text x="840" y="1018" font-size="12" font-weight="600" fill="#0f172a">at</text>
-<text x="1090" y="1018" font-size="10.5" fill="#475569" text-anchor="end">Date</text>
-<text x="810" y="1037" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
-<text x="840" y="1037" font-size="12" font-weight="600" fill="#0f172a">user</text>
-<text x="1090" y="1037" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
-<text x="840" y="1056" font-size="12" font-weight="600" fill="#0f172a">userName · action</text>
-<text x="1090" y="1056" font-size="10.5" fill="#475569" text-anchor="end">String</text>
-<text x="810" y="1075" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
-<text x="840" y="1075" font-size="12" font-weight="600" fill="#0f172a">entity · entityId</text>
-<text x="1090" y="1075" font-size="10.5" fill="#475569" text-anchor="end">String (any collection)</text>
-<text x="840" y="1094" font-size="12" font-weight="600" fill="#0f172a">summary · ip</text>
-<text x="1090" y="1094" font-size="10.5" fill="#475569" text-anchor="end">String</text>
-<rect x="1220" y="960" width="250" height="150" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
-<text x="1232" y="982" font-size="13" font-weight="700" fill="#0f172a">Key</text>
-<text x="1232" y="1004" font-size="10" font-weight="700" fill="#b45309">PK</text><text x="1266" y="1004" font-size="12" fill="#334155">primary key</text>
-<text x="1232" y="1023" font-size="10" font-weight="700" fill="#0f766e">FK</text><text x="1266" y="1023" font-size="12" fill="#334155">reference (ObjectId ref)</text>
-<text x="1232" y="1042" font-size="10" font-weight="700" fill="#7c3aed">UK</text><text x="1266" y="1042" font-size="12" fill="#334155">unique index</text>
-<text x="1232" y="1061" font-size="10" font-weight="700" fill="#64748b">IX</text><text x="1266" y="1061" font-size="12" fill="#334155">index for queries</text>
-<text x="1232" y="1080" font-size="10" font-weight="700" fill="#2563eb">EMB</text><text x="1266" y="1080" font-size="12" fill="#334155">embedded sub-documents</text>
-<text x="1232" y="1102" font-size="11" fill="#475569">Dashed: optional link · … = enum cut</text>
+<text x="360" y="609" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="49" y="628" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
+<text x="80" y="628" font-size="12" font-weight="600" fill="#0f172a">groupCode</text>
+<text x="360" y="628" font-size="10.5" fill="#475569" text-anchor="end">String, upper</text>
+<text x="80" y="647" font-size="12" font-weight="600" fill="#0f172a">name</text>
+<text x="360" y="647" font-size="10.5" fill="#475569" text-anchor="end">String, required</text>
+<text x="80" y="666" font-size="12" font-weight="600" fill="#0f172a">dept</text>
+<text x="360" y="666" font-size="10.5" fill="#475569" text-anchor="end">general | health | motor… </text>
+<text x="80" y="685" font-size="12" font-weight="600" fill="#0f172a">url · publicId</text>
+<text x="360" y="685" font-size="10.5" fill="#475569" text-anchor="end">Cloudinary file</text>
+<text x="49" y="704" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="80" y="704" font-size="12" font-weight="600" fill="#0f172a">policyId</text>
+<text x="360" y="704" font-size="10.5" fill="#475569" text-anchor="end">→ Policy (optional)</text>
+<text x="49" y="723" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="80" y="723" font-size="12" font-weight="600" fill="#0f172a">uploadedBy</text>
+<text x="360" y="723" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
+<rect x="412" y="560" width="330" height="213" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5" />
+<path d="M412,568 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#1a2d70"/>
+<text x="424" y="582" font-size="15.5" font-weight="700" fill="#fff">Claim</text>
+<text x="730" y="582" font-size="11.5" fill="#e0e7ff" text-anchor="end">claims</text>
+<text x="421" y="609" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="452" y="609" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="732" y="609" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="421" y="628" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="452" y="628" font-size="12" font-weight="600" fill="#0f172a">customerId</text>
+<text x="732" y="628" font-size="10.5" fill="#475569" text-anchor="end">→ Customer, required</text>
+<text x="421" y="647" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="452" y="647" font-size="12" font-weight="600" fill="#0f172a">policyId</text>
+<text x="732" y="647" font-size="10.5" fill="#475569" text-anchor="end">→ Policy, required</text>
+<text x="452" y="666" font-size="12" font-weight="600" fill="#0f172a">claimType</text>
+<text x="732" y="666" font-size="10.5" fill="#475569" text-anchor="end">String, required</text>
+<text x="452" y="685" font-size="12" font-weight="600" fill="#0f172a">dateOfClaim</text>
+<text x="732" y="685" font-size="10.5" fill="#475569" text-anchor="end">Date, required</text>
+<text x="452" y="704" font-size="12" font-weight="600" fill="#0f172a">claimAmount</text>
+<text x="732" y="704" font-size="10.5" fill="#475569" text-anchor="end">Number (AUD)</text>
+<text x="452" y="723" font-size="12" font-weight="600" fill="#0f172a">status</text>
+<text x="732" y="723" font-size="10.5" fill="#475569" text-anchor="end">submitted | under_review | …</text>
+<text x="421" y="742" font-size="9.5" font-weight="700" fill="#2563eb">EMB</text>
+<text x="452" y="742" font-size="12" font-weight="600" fill="#0f172a">notes[]</text>
+<text x="732" y="742" font-size="10.5" fill="#475569" text-anchor="end">text, addedBy → User, at</text>
+<text x="421" y="761" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="452" y="761" font-size="12" font-weight="600" fill="#0f172a">updatedBy</text>
+<text x="732" y="761" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
+<rect x="784" y="560" width="330" height="327" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5" />
+<path d="M784,568 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#1a2d70"/>
+<text x="796" y="582" font-size="15.5" font-weight="700" fill="#fff">Policy</text>
+<text x="1102" y="582" font-size="11.5" fill="#e0e7ff" text-anchor="end">policies</text>
+<text x="793" y="609" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="824" y="609" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="1104" y="609" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="793" y="628" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="824" y="628" font-size="12" font-weight="600" fill="#0f172a">customerId</text>
+<text x="1104" y="628" font-size="10.5" fill="#475569" text-anchor="end">→ Customer, required</text>
+<text x="824" y="647" font-size="12" font-weight="600" fill="#0f172a">type</text>
+<text x="1104" y="647" font-size="10.5" fill="#475569" text-anchor="end">health | motor | … (AU lines)</text>
+<text x="793" y="666" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="824" y="666" font-size="12" font-weight="600" fill="#0f172a">company</text>
+<text x="1104" y="666" font-size="10.5" fill="#475569" text-anchor="end">→ Insurer (was fixed list)</text>
+<text x="793" y="685" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
+<text x="824" y="685" font-size="12" font-weight="600" fill="#0f172a">policyNumber</text>
+<text x="1104" y="685" font-size="10.5" fill="#475569" text-anchor="end">String, required</text>
+<text x="824" y="704" font-size="12" font-weight="600" fill="#0f172a">vehicleNumber</text>
+<text x="1104" y="704" font-size="10.5" fill="#475569" text-anchor="end">String (rego)</text>
+<text x="824" y="723" font-size="12" font-weight="600" fill="#0f172a">agentName · code · agency</text>
+<text x="1104" y="723" font-size="10.5" fill="#475569" text-anchor="end">String</text>
+<text x="824" y="742" font-size="12" font-weight="600" fill="#0f172a">premium · sumInsured</text>
+<text x="1104" y="742" font-size="10.5" fill="#475569" text-anchor="end">Number (AUD)</text>
+<text x="793" y="761" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
+<text x="824" y="761" font-size="12" font-weight="600" fill="#0f172a">startDate · endDate</text>
+<text x="1104" y="761" font-size="10.5" fill="#475569" text-anchor="end">Date, required</text>
+<text x="793" y="780" font-size="9.5" font-weight="700" fill="#2563eb">EMB</text>
+<text x="824" y="780" font-size="12" font-weight="600" fill="#0f172a">documents[]</text>
+<text x="1104" y="780" font-size="10.5" fill="#475569" text-anchor="end">name, url, publicId</text>
+<text x="793" y="799" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
+<text x="824" y="799" font-size="12" font-weight="600" fill="#0f172a">status</text>
+<text x="1104" y="799" font-size="10.5" fill="#475569" text-anchor="end">active | expired | renewed | …</text>
+<text x="824" y="818" font-size="12" font-weight="600" fill="#0f172a">renewalStatus</text>
+<text x="1104" y="818" font-size="10.5" fill="#475569" text-anchor="end">pending | called | quote_sent…</text>
+<text x="824" y="837" font-size="12" font-weight="600" fill="#0f172a">renewalNote · notes</text>
+<text x="1104" y="837" font-size="10.5" fill="#475569" text-anchor="end">String</text>
+<text x="824" y="856" font-size="12" font-weight="600" fill="#0f172a">reminderSent · twoDayAlertSent</text>
+<text x="1104" y="856" font-size="10.5" fill="#475569" text-anchor="end">Boolean</text>
+<text x="793" y="875" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="824" y="875" font-size="12" font-weight="600" fill="#0f172a">createdBy</text>
+<text x="1104" y="875" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
+<rect x="1156" y="560" width="330" height="213" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5" />
+<path d="M1156,568 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#1a2d70"/>
+<text x="1168" y="582" font-size="15.5" font-weight="700" fill="#fff">PolicyQuotation</text>
+<text x="1474" y="582" font-size="11.5" fill="#e0e7ff" text-anchor="end">policyquotations</text>
+<text x="1165" y="609" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1196" y="609" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="1476" y="609" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="1165" y="628" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="1196" y="628" font-size="12" font-weight="600" fill="#0f172a">policyId</text>
+<text x="1476" y="628" font-size="10.5" fill="#475569" text-anchor="end">→ Policy, required</text>
+<text x="1165" y="647" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="1196" y="647" font-size="12" font-weight="600" fill="#0f172a">customerId</text>
+<text x="1476" y="647" font-size="10.5" fill="#475569" text-anchor="end">→ Customer</text>
+<text x="1196" y="666" font-size="12" font-weight="600" fill="#0f172a">company</text>
+<text x="1476" y="666" font-size="10.5" fill="#475569" text-anchor="end">String, required</text>
+<text x="1196" y="685" font-size="12" font-weight="600" fill="#0f172a">premium · sumInsured</text>
+<text x="1476" y="685" font-size="10.5" fill="#475569" text-anchor="end">Number (AUD)</text>
+<text x="1196" y="704" font-size="12" font-weight="600" fill="#0f172a">commissionRate</text>
+<text x="1476" y="704" font-size="10.5" fill="#475569" text-anchor="end">% </text>
+<text x="1196" y="723" font-size="12" font-weight="600" fill="#0f172a">commissionAmount</text>
+<text x="1476" y="723" font-size="10.5" fill="#475569" text-anchor="end">auto-calculated</text>
+<text x="1196" y="742" font-size="12" font-weight="600" fill="#0f172a">selected</text>
+<text x="1476" y="742" font-size="10.5" fill="#475569" text-anchor="end">Boolean</text>
+<text x="1165" y="761" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="1196" y="761" font-size="12" font-weight="600" fill="#0f172a">createdBy</text>
+<text x="1476" y="761" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
+<rect x="1528" y="560" width="330" height="156" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5" />
+<path d="M1528,568 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#1a2d70"/>
+<text x="1540" y="582" font-size="15.5" font-weight="700" fill="#fff">Contest</text>
+<text x="1846" y="582" font-size="11.5" fill="#e0e7ff" text-anchor="end">contests</text>
+<text x="1537" y="609" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1568" y="609" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="1848" y="609" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="1568" y="628" font-size="12" font-weight="600" fill="#0f172a">name</text>
+<text x="1848" y="628" font-size="10.5" fill="#475569" text-anchor="end">String, required</text>
+<text x="1568" y="647" font-size="12" font-weight="600" fill="#0f172a">startDate · endDate</text>
+<text x="1848" y="647" font-size="10.5" fill="#475569" text-anchor="end">Date</text>
+<text x="1568" y="666" font-size="12" font-weight="600" fill="#0f172a">status</text>
+<text x="1848" y="666" font-size="10.5" fill="#475569" text-anchor="end">active | completed</text>
+<text x="1568" y="685" font-size="12" font-weight="600" fill="#0f172a">targetPremium</text>
+<text x="1848" y="685" font-size="10.5" fill="#475569" text-anchor="end">Number</text>
+<text x="1537" y="704" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="1568" y="704" font-size="12" font-weight="600" fill="#0f172a">createdBy</text>
+<text x="1848" y="704" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
+<rect x="40" y="1010" width="330" height="137" rx="8" fill="#fff" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="7 3"/>
+<path d="M40,1018 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#c2410c"/>
+<text x="52" y="1032" font-size="15.5" font-weight="700" fill="#fff">ImportBatch (NEW)</text>
+<text x="358" y="1032" font-size="11.5" fill="#e0e7ff" text-anchor="end">importbatches</text>
+<text x="49" y="1059" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="80" y="1059" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="360" y="1059" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="80" y="1078" font-size="12" font-weight="600" fill="#0f172a">fileName</text>
+<text x="360" y="1078" font-size="10.5" fill="#475569" text-anchor="end">String (file not kept)</text>
+<text x="49" y="1097" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="80" y="1097" font-size="12" font-weight="600" fill="#0f172a">uploadedBy</text>
+<text x="360" y="1097" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
+<text x="80" y="1116" font-size="12" font-weight="600" fill="#0f172a">summary</text>
+<text x="360" y="1116" font-size="10.5" fill="#475569" text-anchor="end">counts</text>
+<text x="49" y="1135" font-size="9.5" font-weight="700" fill="#2563eb">EMB</text>
+<text x="80" y="1135" font-size="12" font-weight="600" fill="#0f172a">issues[]</text>
+<text x="360" y="1135" font-size="10.5" fill="#475569" text-anchor="end">sheet, row, field, message</text>
+<rect x="412" y="1010" width="330" height="213" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5" />
+<path d="M412,1018 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#1a2d70"/>
+<text x="424" y="1032" font-size="15.5" font-weight="700" fill="#fff">Collection</text>
+<text x="730" y="1032" font-size="11.5" fill="#e0e7ff" text-anchor="end">collections</text>
+<text x="421" y="1059" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="452" y="1059" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="732" y="1059" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="421" y="1078" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="452" y="1078" font-size="12" font-weight="600" fill="#0f172a">customerId</text>
+<text x="732" y="1078" font-size="10.5" fill="#475569" text-anchor="end">→ Customer, required</text>
+<text x="421" y="1097" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="452" y="1097" font-size="12" font-weight="600" fill="#0f172a">policyId</text>
+<text x="732" y="1097" font-size="10.5" fill="#475569" text-anchor="end">→ Policy, required</text>
+<text x="452" y="1116" font-size="12" font-weight="600" fill="#0f172a">amount · dueAmount</text>
+<text x="732" y="1116" font-size="10.5" fill="#475569" text-anchor="end">Number (AUD)</text>
+<text x="452" y="1135" font-size="12" font-weight="600" fill="#0f172a">mode</text>
+<text x="732" y="1135" font-size="10.5" fill="#475569" text-anchor="end">cash | card | BPAY | transfer</text>
+<text x="452" y="1154" font-size="12" font-weight="600" fill="#0f172a">date</text>
+<text x="732" y="1154" font-size="10.5" fill="#475569" text-anchor="end">Date</text>
+<text x="452" y="1173" font-size="12" font-weight="600" fill="#0f172a">status</text>
+<text x="732" y="1173" font-size="10.5" fill="#475569" text-anchor="end">pending | received | partial …</text>
+<text x="452" y="1192" font-size="12" font-weight="600" fill="#0f172a">reference · notes</text>
+<text x="732" y="1192" font-size="10.5" fill="#475569" text-anchor="end">String</text>
+<text x="421" y="1211" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="452" y="1211" font-size="12" font-weight="600" fill="#0f172a">collectedBy</text>
+<text x="732" y="1211" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
+<rect x="784" y="1010" width="330" height="137" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5" />
+<path d="M784,1018 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#1a2d70"/>
+<text x="796" y="1032" font-size="15.5" font-weight="700" fill="#fff">DailyLog</text>
+<text x="1102" y="1032" font-size="11.5" fill="#e0e7ff" text-anchor="end">dailylogs</text>
+<text x="793" y="1059" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="824" y="1059" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="1104" y="1059" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="793" y="1078" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="824" y="1078" font-size="12" font-weight="600" fill="#0f172a">userId</text>
+<text x="1104" y="1078" font-size="10.5" fill="#475569" text-anchor="end">→ User, required</text>
+<text x="793" y="1097" font-size="9.5" font-weight="700" fill="#7c3aed">UK</text>
+<text x="824" y="1097" font-size="12" font-weight="600" fill="#0f172a">date</text>
+<text x="1104" y="1097" font-size="10.5" fill="#475569" text-anchor="end">YYYY-MM-DD (unique with user)</text>
+<text x="824" y="1116" font-size="12" font-weight="600" fill="#0f172a">callsAttended</text>
+<text x="1104" y="1116" font-size="10.5" fill="#475569" text-anchor="end">Number</text>
+<text x="793" y="1135" font-size="9.5" font-weight="700" fill="#2563eb">EMB</text>
+<text x="824" y="1135" font-size="12" font-weight="600" fill="#0f172a">activities[]</text>
+<text x="1104" y="1135" font-size="10.5" fill="#475569" text-anchor="end">time, action, note</text>
+<rect x="1156" y="1010" width="330" height="232" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5" />
+<path d="M1156,1018 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#1a2d70"/>
+<text x="1168" y="1032" font-size="15.5" font-weight="700" fill="#fff">Commission</text>
+<text x="1474" y="1032" font-size="11.5" fill="#e0e7ff" text-anchor="end">commissions</text>
+<text x="1165" y="1059" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1196" y="1059" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="1476" y="1059" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="1165" y="1078" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="1196" y="1078" font-size="12" font-weight="600" fill="#0f172a">policyId</text>
+<text x="1476" y="1078" font-size="10.5" fill="#475569" text-anchor="end">→ Policy, required</text>
+<text x="1165" y="1097" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="1196" y="1097" font-size="12" font-weight="600" fill="#0f172a">customerId</text>
+<text x="1476" y="1097" font-size="10.5" fill="#475569" text-anchor="end">→ Customer, required</text>
+<text x="1196" y="1116" font-size="12" font-weight="600" fill="#0f172a">policy snapshot</text>
+<text x="1476" y="1116" font-size="10.5" fill="#475569" text-anchor="end">number, type, premium, dates</text>
+<text x="1196" y="1135" font-size="12" font-weight="600" fill="#0f172a">company · customerName</text>
+<text x="1476" y="1135" font-size="10.5" fill="#475569" text-anchor="end">String (snapshot)</text>
+<text x="1196" y="1154" font-size="12" font-weight="600" fill="#0f172a">commissionType</text>
+<text x="1476" y="1154" font-size="10.5" fill="#475569" text-anchor="end">agent | ado | contest | stand…</text>
+<text x="1165" y="1173" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="1196" y="1173" font-size="12" font-weight="600" fill="#0f172a">contestId</text>
+<text x="1476" y="1173" font-size="10.5" fill="#475569" text-anchor="end">→ Contest</text>
+<text x="1196" y="1192" font-size="12" font-weight="600" fill="#0f172a">percent · amount</text>
+<text x="1476" y="1192" font-size="10.5" fill="#475569" text-anchor="end">Number</text>
+<text x="1196" y="1211" font-size="12" font-weight="600" fill="#0f172a">status</text>
+<text x="1476" y="1211" font-size="10.5" fill="#475569" text-anchor="end">pending | paid</text>
+<text x="1165" y="1230" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="1196" y="1230" font-size="12" font-weight="600" fill="#0f172a">createdBy</text>
+<text x="1476" y="1230" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
+<rect x="1528" y="1010" width="330" height="156" rx="8" fill="#fff" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="7 3"/>
+<path d="M1528,1018 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#c2410c"/>
+<text x="1540" y="1032" font-size="15.5" font-weight="700" fill="#fff">AuditLog (NEW)</text>
+<text x="1846" y="1032" font-size="11.5" fill="#e0e7ff" text-anchor="end">auditlogs</text>
+<text x="1537" y="1059" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1568" y="1059" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="1848" y="1059" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="1537" y="1078" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
+<text x="1568" y="1078" font-size="12" font-weight="600" fill="#0f172a">at</text>
+<text x="1848" y="1078" font-size="10.5" fill="#475569" text-anchor="end">Date</text>
+<text x="1537" y="1097" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="1568" y="1097" font-size="12" font-weight="600" fill="#0f172a">user</text>
+<text x="1848" y="1097" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
+<text x="1568" y="1116" font-size="12" font-weight="600" fill="#0f172a">action</text>
+<text x="1848" y="1116" font-size="10.5" fill="#475569" text-anchor="end">view | create | update | dele…</text>
+<text x="1537" y="1135" font-size="9.5" font-weight="700" fill="#64748b">IX</text>
+<text x="1568" y="1135" font-size="12" font-weight="600" fill="#0f172a">entity · entityId</text>
+<text x="1848" y="1135" font-size="10.5" fill="#475569" text-anchor="end">any collection</text>
+<text x="1568" y="1154" font-size="12" font-weight="600" fill="#0f172a">summary · ip</text>
+<text x="1848" y="1154" font-size="10.5" fill="#475569" text-anchor="end">String</text>
+<rect x="412" y="1380" width="330" height="175" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5" />
+<path d="M412,1388 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#1a2d70"/>
+<text x="424" y="1402" font-size="15.5" font-weight="700" fill="#fff">Reminder</text>
+<text x="730" y="1402" font-size="11.5" fill="#e0e7ff" text-anchor="end">reminders</text>
+<text x="421" y="1429" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="452" y="1429" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="732" y="1429" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="421" y="1448" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="452" y="1448" font-size="12" font-weight="600" fill="#0f172a">userId</text>
+<text x="732" y="1448" font-size="10.5" fill="#475569" text-anchor="end">→ User, required</text>
+<text x="452" y="1467" font-size="12" font-weight="600" fill="#0f172a">title</text>
+<text x="732" y="1467" font-size="10.5" fill="#475569" text-anchor="end">String, required</text>
+<text x="452" y="1486" font-size="12" font-weight="600" fill="#0f172a">dueDate · dueTime</text>
+<text x="732" y="1486" font-size="10.5" fill="#475569" text-anchor="end">String</text>
+<text x="452" y="1505" font-size="12" font-weight="600" fill="#0f172a">customerName · phone</text>
+<text x="732" y="1505" font-size="10.5" fill="#475569" text-anchor="end">String</text>
+<text x="452" y="1524" font-size="12" font-weight="600" fill="#0f172a">priority</text>
+<text x="732" y="1524" font-size="10.5" fill="#475569" text-anchor="end">low | medium | high</text>
+<text x="452" y="1543" font-size="12" font-weight="600" fill="#0f172a">done</text>
+<text x="732" y="1543" font-size="10.5" fill="#475569" text-anchor="end">Boolean</text>
+<rect x="784" y="1380" width="330" height="175" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5" />
+<path d="M784,1388 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#1a2d70"/>
+<text x="796" y="1402" font-size="15.5" font-weight="700" fill="#fff">User</text>
+<text x="1102" y="1402" font-size="11.5" fill="#e0e7ff" text-anchor="end">users</text>
+<text x="793" y="1429" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="824" y="1429" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="1104" y="1429" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="824" y="1448" font-size="12" font-weight="600" fill="#0f172a">name</text>
+<text x="1104" y="1448" font-size="10.5" fill="#475569" text-anchor="end">String, required</text>
+<text x="793" y="1467" font-size="9.5" font-weight="700" fill="#7c3aed">UK</text>
+<text x="824" y="1467" font-size="12" font-weight="600" fill="#0f172a">email</text>
+<text x="1104" y="1467" font-size="10.5" fill="#475569" text-anchor="end">String, unique</text>
+<text x="824" y="1486" font-size="12" font-weight="600" fill="#0f172a">passwordHash</text>
+<text x="1104" y="1486" font-size="10.5" fill="#475569" text-anchor="end">bcrypt, 12 rounds</text>
+<text x="824" y="1505" font-size="12" font-weight="600" fill="#0f172a">role</text>
+<text x="1104" y="1505" font-size="10.5" fill="#475569" text-anchor="end">owner | manager | renewal_ | …</text>
+<text x="824" y="1524" font-size="12" font-weight="600" fill="#0f172a">isActive</text>
+<text x="1104" y="1524" font-size="10.5" fill="#475569" text-anchor="end">Boolean</text>
+<text x="824" y="1543" font-size="12" font-weight="600" fill="#0f172a">lastLogin</text>
+<text x="1104" y="1543" font-size="10.5" fill="#475569" text-anchor="end">Date</text>
+<rect x="1156" y="1380" width="330" height="194" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5" />
+<path d="M1156,1388 a8,8 0 0 1 8,-8 h314 a8,8 0 0 1 8,8 v26 h-330 z" fill="#1a2d70"/>
+<text x="1168" y="1402" font-size="15.5" font-weight="700" fill="#fff">Escalation</text>
+<text x="1474" y="1402" font-size="11.5" fill="#e0e7ff" text-anchor="end">escalations</text>
+<text x="1165" y="1429" font-size="9.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1196" y="1429" font-size="12" font-weight="600" fill="#0f172a">_id</text>
+<text x="1476" y="1429" font-size="10.5" fill="#475569" text-anchor="end">ObjectId</text>
+<text x="1165" y="1448" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="1196" y="1448" font-size="12" font-weight="600" fill="#0f172a">fromUser</text>
+<text x="1476" y="1448" font-size="10.5" fill="#475569" text-anchor="end">→ User, required</text>
+<text x="1196" y="1467" font-size="12" font-weight="600" fill="#0f172a">toRole</text>
+<text x="1476" y="1467" font-size="10.5" fill="#475569" text-anchor="end">manager | owner | all</text>
+<text x="1196" y="1486" font-size="12" font-weight="600" fill="#0f172a">type</text>
+<text x="1476" y="1486" font-size="10.5" fill="#475569" text-anchor="end">not_convinced | follow_up | c…</text>
+<text x="1196" y="1505" font-size="12" font-weight="600" fill="#0f172a">customerName · phone</text>
+<text x="1476" y="1505" font-size="10.5" fill="#475569" text-anchor="end">String</text>
+<text x="1196" y="1524" font-size="12" font-weight="600" fill="#0f172a">note · resolvedNote</text>
+<text x="1476" y="1524" font-size="10.5" fill="#475569" text-anchor="end">String</text>
+<text x="1196" y="1543" font-size="12" font-weight="600" fill="#0f172a">status</text>
+<text x="1476" y="1543" font-size="10.5" fill="#475569" text-anchor="end">pending | seen | resolved</text>
+<text x="1165" y="1562" font-size="9.5" font-weight="700" fill="#0f766e">FK</text>
+<text x="1196" y="1562" font-size="12" font-weight="600" fill="#0f172a">resolvedBy</text>
+<text x="1476" y="1562" font-size="10.5" fill="#475569" text-anchor="end">→ User</text>
+<rect x="40" y="1380" width="330" height="200" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 4"/>
+<text x="52" y="1404" font-size="14" font-weight="700" fill="#0f172a">Family group (groupCode)</text>
+<text x="52" y="1428" font-size="12" fill="#334155">Not its own collection: the register’s</text>
+<text x="52" y="1448" font-size="12" fill="#334155">GROUP CODE is stored on each customer</text>
+<text x="52" y="1468" font-size="12" fill="#334155">and on group documents. The Family</text>
+<text x="52" y="1488" font-size="12" fill="#334155">Groups screen aggregates customers,</text>
+<text x="52" y="1508" font-size="12" fill="#334155">policies and documents by this code,</text>
+<text x="52" y="1528" font-size="12" fill="#334155">so one family can hold policies with</text>
+<text x="52" y="1548" font-size="12" fill="#334155">many insurers and departments.</text>
+<rect x="1528" y="1380" width="330" height="200" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="1540" y="1404" font-size="14" font-weight="700" fill="#0f172a">Key</text>
+<text x="1540" y="1428" font-size="10" font-weight="700" fill="#b45309">PK</text><text x="1576" y="1428" font-size="12" fill="#334155">primary key</text>
+<text x="1540" y="1448" font-size="10" font-weight="700" fill="#0f766e">FK</text><text x="1576" y="1448" font-size="12" fill="#334155">reference (ObjectId ref)</text>
+<text x="1540" y="1468" font-size="10" font-weight="700" fill="#7c3aed">UK</text><text x="1576" y="1468" font-size="12" fill="#334155">unique index</text>
+<text x="1540" y="1488" font-size="10" font-weight="700" fill="#64748b">IX</text><text x="1576" y="1488" font-size="12" fill="#334155">index for queries</text>
+<text x="1540" y="1508" font-size="10" font-weight="700" fill="#2563eb">EMB</text><text x="1576" y="1508" font-size="12" fill="#334155">embedded sub-documents</text>
+<text x="1540" y="1540" font-size="11.5" fill="#475569">Dashed line: optional or new link.</text>
+<text x="1540" y="1560" font-size="11.5" fill="#475569">createdBy → User lines left out for clarity.</text>
 </svg>
