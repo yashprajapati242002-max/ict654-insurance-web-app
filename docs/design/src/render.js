@@ -1,4 +1,4 @@
-// Render the design sources (SVG and HTML wireframes) to PNG in docs/design/.
+// Render the design sources (SVG diagrams) to PNG in docs/design/
 // Run from the repo root: node docs/design/src/render.js   (needs Playwright + Chromium)
 const path = require('path');
 const fs = require('fs');
