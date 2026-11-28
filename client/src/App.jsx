@@ -1,0 +1,36 @@
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { useAuth } from './auth/AuthContext';
+import Layout from './components/Layout';
+import { Loading } from './components/ui';
+import Login from './pages/Login';
+import Home from './pages/Home';
+import Customers from './pages/Customers';
+import CustomerDetail from './pages/CustomerDetail';
+import Insurers from './pages/Insurers';
+import Users from './pages/Users';
+import NotFound from './pages/NotFound';
+
+function RequireAuth({ children, admin = false }) {
+  const { user, checking, isAdmin } = useAuth();
+  const location = useLocation();
+  if (checking) return <Loading label="Checking your session…" />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (admin && !isAdmin) return <Navigate to="/" replace />;
+  return children;
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route element={<RequireAuth><Layout /></RequireAuth>}>
+        <Route index element={<Home />} />
+        <Route path="customers" element={<Customers />} />
+        <Route path="customers/:id" element={<CustomerDetail />} />
+        <Route path="insurers" element={<Insurers />} />
+        <Route path="users" element={<RequireAuth admin><Users /></RequireAuth>} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+}
