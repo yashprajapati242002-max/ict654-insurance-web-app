@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Login wireframe</title><link rel="stylesheet" href="wireframe.css"></head><body>
+<div id="frame"><div class="cap"><span>W1 · Login (/login)</span><span>PolicyNest · low-fidelity wireframe · Gantt 2.4</span></div>
+<div style="min-height:560px;display:flex;align-items:center;justify-content:center;background:#f3f4f6;position:relative">
+ <div class="box" style="width:400px;padding:28px">
+  <h1>PolicyNest</h1><div class="sub">Sign in with your staff account</div>
+  <span class="n" style="left:-14px;top:90px">1</span><div class="lbl">Email</div><div class="in" style="margin-bottom:12px">name@company.com.au</div>
+  <div class="lbl">Password</div><div class="in" style="margin-bottom:12px">••••••••••</div>
+  <span class="n" style="left:-14px;top:236px">2</span><div style="border:2px dashed #dc2626;border-radius:4px;padding:6px 8px;font-size:12px;margin-bottom:12px">Email or password is wrong. / Account locked for 15 minutes.</div>
+  <span class="n" style="left:-14px;top:286px">3</span><div class="btn p" style="width:100%;text-align:center">Sign in</div>
+ </div></div>
+<div class="notes"><b class="t">Annotations</b><ol><li>Only email and password. No self sign-up: an admin creates staff accounts (Staff accounts screen).</li><li>One generic error so the screen never reveals which accounts exist; after 5 failed tries the account locks for 15 minutes (423).</li><li>On success the API sets an httpOnly, SameSite=Strict cookie and the user returns to the page they first asked for.</li><li>Labels sit above fields, focus ring is visible, and the error is announced with role="alert" (WCAG 2.2 AA).</li></ol></div></div></body></html>
