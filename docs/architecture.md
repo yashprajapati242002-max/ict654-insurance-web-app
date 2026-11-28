@@ -37,7 +37,7 @@
 | `leads` | Sales opportunities found in our own data | `customer`, `family`, `rule`, `ruleKey`, `title`, `reasons[]`, `score`, `scoreBreakdown[]`, `status`, `assignedTo`, `outcome`, `requiresConsent` |
 | `consents` | Marketing consent (Spam Act 2003) | `customer`, `channel` (`phone`/`sms`/`email`), `status` (`granted`/`withdrawn`), `source`, `recordedBy`, `at` |
 | `auditlogs` | Who viewed or changed what | `at`, `user`, `action`, `entity`, `entityId`, `summary`, `ip` |
-| `importbatches` | One Excel import | `fileName`, `uploadedBy`, `summary`, `errors[]` (sheet, row, field, message) |
+| `importbatches` | One Excel import | `fileName`, `uploadedBy`, `summary`, `issues[]` (sheet, row, field, message) |
 
 Relationships: a **family** has many **customers**; a **customer** has many **policies**; each **policy** has one open **renewal** at a time; **leads** and **consents** belong to a customer.
 

@@ -38,8 +38,16 @@ function parseDateCell(value, { fallbackYear } = {}) {
   if (m) {
     let year = Number(m[3]);
     if (year < 100) year += 2000;
-    const date = utcDate(year, Number(m[2]) - 1, Number(m[1]));
-    return date ? { date, fromText: true } : null;
+    let day = Number(m[1]);
+    let month = Number(m[2]);
+    let swapped = false;
+    // "12/19/2023" can only be month-first (US style): swap and say so
+    if (month > 12 && day <= 12) {
+      [day, month] = [month, day];
+      swapped = true;
+    }
+    const date = utcDate(year, month - 1, day);
+    return date ? { date, fromText: true, swapped } : null;
   }
   m = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);
   if (m) {
