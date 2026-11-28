@@ -9,6 +9,10 @@ import CustomerDetail from './pages/CustomerDetail';
 import Insurers from './pages/Insurers';
 import Users from './pages/Users';
 import NotFound from './pages/NotFound';
+import Renewals from './pages/Renewals';
+import Policies from './pages/Policies';
+import Import from './pages/Import';
+import Duplicates from './pages/Duplicates';
 
 function RequireAuth({ children, admin = false }) {
   const { user, checking, isAdmin } = useAuth();
@@ -28,6 +32,10 @@ export default function App() {
         <Route path="customers" element={<Customers />} />
         <Route path="customers/:id" element={<CustomerDetail />} />
         <Route path="insurers" element={<Insurers />} />
+        <Route path="renewals" element={<Renewals />} />
+        <Route path="policies" element={<Policies />} />
+        <Route path="duplicates" element={<Duplicates />} />
+        <Route path="import" element={<RequireAuth admin><Import /></RequireAuth>} />
         <Route path="users" element={<RequireAuth admin><Users /></RequireAuth>} />
         <Route path="*" element={<NotFound />} />
       </Route>

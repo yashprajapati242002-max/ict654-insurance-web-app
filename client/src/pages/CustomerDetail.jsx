@@ -2,17 +2,20 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useApi } from '../lib/useApi';
 import { api } from '../lib/api';
-import { formatPhone } from '../lib/format';
+import { formatAUD, formatMonth, formatPhone } from '../lib/format';
+import RenewalActions, { STATUS_COLOURS, STATUS_LABELS } from '../components/RenewalActions';
 import { Badge, ErrorBanner, Field, Loading, PageHeader } from '../components/ui';
 
 export default function CustomerDetail() {
   const { id } = useParams();
   const { data, error, loading, reload } = useApi(`/customers/${id}`);
   const [editing, setEditing] = useState(false);
+  const [renewal, setRenewal] = useState(null);
 
   if (loading && !data) return <Loading />;
   if (error) return <ErrorBanner error={error} />;
-  const { customer, relatives } = data;
+  const { customer, relatives, policies = [], renewals = [] } = data;
+  const openRenewals = renewals.filter((r) => ['upcoming', 'contacted', 'quoted'].includes(r.status));
 
   return (
     <div>
@@ -52,7 +55,46 @@ export default function CustomerDetail() {
             </ul>
           ) : <p className="text-sm text-slate-500">No other members in this family.</p>}
         </section>
+        <section className="card overflow-x-auto lg:col-span-3" aria-labelledby="pol-h">
+          <h2 id="pol-h" className="px-5 pt-4 font-semibold">Policies</h2>
+          {policies.length ? (
+            <table className="table mt-2">
+              <thead><tr><th scope="col">Product</th><th scope="col">Insurer</th><th scope="col">Premium</th><th scope="col">Last renewal</th><th scope="col">Status</th></tr></thead>
+              <tbody className="divide-y divide-slate-100">
+                {policies.map((p) => (
+                  <tr key={p._id}>
+                    <td>{p.product?.name || p.productRaw}{p.tier && <span className="block text-xs text-slate-500">{p.tier}</span>}{p.vehicle && <span className="block font-mono text-xs">{p.vehicle}</span>}</td>
+                    <td>{p.insurer?.name || <span className="text-amber-700">{p.insurerRaw || '—'}</span>}</td>
+                    <td>{formatAUD(p.premium)}</td>
+                    <td>{formatMonth(p.lastRenewalMonth)}</td>
+                    <td><Badge colour={p.status === 'active' ? 'green' : 'slate'}>{p.status}</Badge></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : <p className="px-5 pb-4 text-sm text-slate-500">No policies yet.</p>}
+        </section>
+        <section className="card overflow-x-auto lg:col-span-3" aria-labelledby="ren-h">
+          <h2 id="ren-h" className="px-5 pt-4 font-semibold">Open renewals</h2>
+          {openRenewals.length ? (
+            <table className="table mt-2">
+              <thead><tr><th scope="col">Due</th><th scope="col">Premium</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+              <tbody className="divide-y divide-slate-100">
+                {openRenewals.map((r) => (
+                  <tr key={r._id}>
+                    <td>{formatMonth(r.dueDate)}</td>
+                    <td>{formatAUD(r.premium)}</td>
+                    <td>{r.assignedTo?.name || r.assignedToName || 'Unassigned'}</td>
+                    <td><Badge colour={STATUS_COLOURS[r.status]}>{STATUS_LABELS[r.status]}</Badge></td>
+                    <td className="text-right"><button type="button" className="btn-secondary" onClick={() => setRenewal({ ...r, customer })}>Update</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : <p className="px-5 pb-4 text-sm text-slate-500">No open renewals.</p>}
+        </section>
       </div>
+      {renewal && <RenewalActions renewal={{ ...renewal, policy: policies.find((p) => p._id === renewal.policy) }} onClose={() => setRenewal(null)} onSaved={() => { setRenewal(null); reload(); }} />}
     </div>
   );
 }

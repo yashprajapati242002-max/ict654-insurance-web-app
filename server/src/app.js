@@ -31,6 +31,9 @@ function createApp() {
   const { insurers, products } = require('./routes/insurers');
   api.use('/insurers', insurers);
   api.use('/products', products);
+  api.use('/policies', require('./routes/policies'));
+  api.use('/renewals', require('./routes/renewals'));
+  api.use('/imports', require('./routes/imports'));
   app.use('/api', api);
 
   app.use(notFound);
