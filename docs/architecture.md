@@ -2,6 +2,12 @@
 
 ## System overview
 
+![PolicyNest system architecture](design/architecture.png)
+
+Full field-level schema: [database-schema.md](database-schema.md) and the [ER diagram](design/er-diagram.png). Screens and flows: [wireframes.md](wireframes.md).
+
+Text version of the diagram:
+
 ```
  Browser (React + Vite + Tailwind)          Node.js API (Express)                    MongoDB
  ┌───────────────────────────────┐  HTTPS  ┌──────────────────────────────────┐    ┌───────────────┐

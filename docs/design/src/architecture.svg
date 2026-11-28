@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+    <style>
+      .t{font-size:15px;fill:#0f172a}.s{font-size:12.5px;fill:#334155}.h{font-size:18px;font-weight:700;fill:#0f172a}
+      .lbl{font-size:12px;fill:#475569}.box{fill:#fff;stroke:#94a3b8;stroke-width:1.2}
+      .tier{stroke-width:1.5;rx:14}.ln{stroke:#334155;stroke-width:1.6;fill:none}
+      .chip{fill:#f1f5f9;stroke:#cbd5e1}.b{font-weight:600}
+    </style>
+  </defs>
+  <rect width="1400" height="860" fill="#ffffff"/>
+  <text x="40" y="44" font-size="24" font-weight="700" fill="#134e4a">PolicyNest system architecture</text>
+  <text x="40" y="68" class="s">Three-tier web app: React single-page client, Node.js/Express REST API, MongoDB. Gantt 2.3 · matches the code in client/ and server/</text>
+
+  <!-- Users -->
+  <g>
+    <rect x="40" y="100" width="250" height="150" rx="12" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="60" y="128" class="h">Users</text>
+    <circle cx="80" cy="170" r="14" fill="#cbd5e1"/><rect x="62" y="188" width="36" height="34" rx="10" fill="#cbd5e1"/>
+    <text x="110" y="172" class="t b">Staff</text><text x="110" y="190" class="lbl">renewals, leads, customers</text>
+    <circle cx="80" cy="170" r="0"/>
+    <text x="110" y="216" class="t b">Admin</text><text x="110" y="234" class="lbl">+ import, staff accounts, audit</text>
+  </g>
+
+  <!-- Client tier -->
+  <rect x="330" y="100" width="300" height="560" class="tier" fill="#f0fdfa" stroke="#0d9488"/>
+  <text x="350" y="130" class="h">Client (browser)</text>
+  <text x="350" y="150" class="lbl">React 19 · Vite · Tailwind · Router · Recharts</text>
+  <rect x="350" y="168" width="260" height="190" rx="8" class="box"/>
+  <text x="365" y="190" class="t b">Pages</text>
+  <text x="365" y="212" class="s">Login · Dashboard</text>
+  <text x="365" y="232" class="s">Renewals · Leads</text>
+  <text x="365" y="252" class="s">Customers · Customer detail</text>
+  <text x="365" y="272" class="s">Possible duplicates · Policies</text>
+  <text x="365" y="292" class="s">Insurers &amp; products</text>
+  <text x="365" y="312" class="s">Import Excel* · Staff accounts*</text>
+  <text x="365" y="332" class="s">Audit log*</text>
+  <text x="365" y="350" class="lbl">* admin only (RequireAuth admin)</text>
+  <rect x="350" y="372" width="260" height="78" rx="8" class="box"/>
+  <text x="365" y="394" class="t b">AuthContext + RequireAuth</text>
+  <text x="365" y="414" class="s">session check via GET /api/auth/me</text>
+  <text x="365" y="432" class="s">token never held in JavaScript</text>
+  <rect x="350" y="464" width="260" height="78" rx="8" class="box"/>
+  <text x="365" y="486" class="t b">lib/api.js · useApi</text>
+  <text x="365" y="506" class="s">fetch with credentials: 'include'</text>
+  <text x="365" y="524" class="s">JSON in, { error } out</text>
+  <rect x="350" y="556" width="260" height="84" rx="8" class="box"/>
+  <text x="365" y="578" class="t b">lib/format.js (en-AU)</text>
+  <text x="365" y="598" class="s">AUD · DD/MM/YYYY · +61 phones</text>
+  <text x="365" y="618" class="s">Australia/Sydney times</text>
+
+  <!-- API tier -->
+  <rect x="680" y="100" width="380" height="560" class="tier" fill="#f8fafc" stroke="#475569"/>
+  <text x="700" y="130" class="h">API server</text>
+  <text x="700" y="150" class="lbl">Node.js · Express 5 · Mongoose 8 (server/src)</text>
+  <rect x="700" y="168" width="340" height="104" rx="8" class="box"/>
+  <text x="715" y="190" class="t b">Middleware (app.js, middleware/)</text>
+  <text x="715" y="211" class="s">helmet · cors (client origin only) · rate limit</text>
+  <text x="715" y="230" class="s">requireAuth: JWT from httpOnly cookie pn_token</text>
+  <text x="715" y="249" class="s">requireRole('admin') · audit() · errorHandler</text>
+  <rect x="700" y="286" width="340" height="104" rx="8" class="box"/>
+  <text x="715" y="308" class="t b">Routes (/api/…)  thin controllers</text>
+  <text x="715" y="329" class="s">auth · users · families · customers</text>
+  <text x="715" y="348" class="s">insurers · products · policies · renewals</text>
+  <text x="715" y="367" class="s">imports · leads · consents · dashboard · audit</text>
+  <rect x="700" y="404" width="340" height="124" rx="8" class="box"/>
+  <text x="715" y="426" class="t b">Services (business rules, unit tested)</text>
+  <text x="715" y="447" class="s">excel + importer · matching (Jaro-Winkler)</text>
+  <text x="715" y="466" class="s">duplicates · reminders (30/14/7 days)</text>
+  <text x="715" y="485" class="s">leadEngine · scoring · fairness</text>
+  <text x="715" y="504" class="s">dashboard aggregations · reference data</text>
+  <rect x="700" y="542" width="340" height="98" rx="8" class="box"/>
+  <text x="715" y="564" class="t b">Utils + Models</text>
+  <text x="715" y="585" class="s">utils: phone (libphonenumber), dates, text,</text>
+  <text x="715" y="604" class="s">similarity · models: 11 Mongoose schemas</text>
+  <text x="715" y="623" class="s">bcrypt (12 rounds) for passwords</text>
+
+  <!-- Data tier -->
+  <rect x="1110" y="100" width="250" height="560" class="tier" fill="#fffbeb" stroke="#b45309"/>
+  <text x="1130" y="130" class="h">MongoDB</text>
+  <text x="1130" y="150" class="lbl">local / in-memory (tests) · Atlas Sydney</text>
+  <g class="s">
+    <rect x="1130" y="168" width="210" height="472" rx="8" class="box"/>
+    <text x="1148" y="194">users</text><text x="1148" y="222">families</text><text x="1148" y="250">customers</text>
+    <text x="1148" y="278">insurers</text><text x="1148" y="306">products</text><text x="1148" y="334">policies</text>
+    <text x="1148" y="362">renewals</text><text x="1148" y="390">leads</text><text x="1148" y="418">consents</text>
+    <text x="1148" y="446">auditlogs</text><text x="1148" y="474">importbatches</text>
+  </g>
+  <text x="1148" y="512" class="lbl">References (ObjectId), not</text>
+  <text x="1148" y="530" class="lbl">embedding: one family holds</text>
+  <text x="1148" y="548" class="lbl">policies with many insurers.</text>
+  <text x="1148" y="578" class="lbl">See er-diagram.png</text>
+
+  <!-- arrows -->
+  <path class="ln" d="M290,175 L330,175" marker-end="url(#a)"/>
+  <path class="ln" d="M630,250 L680,250" marker-end="url(#a)"/>
+  <path class="ln" d="M680,290 L630,290" marker-end="url(#a)"/>
+  <text x="634" y="240" class="lbl">HTTPS</text><text x="634" y="308" class="lbl">JSON</text>
+  <path class="ln" d="M1040,590 L1130,590" marker-end="url(#a)"/>
+  <text x="1046" y="608" class="lbl">Mongoose</text>
+  <path class="ln" d="M870,272 L870,286" marker-end="url(#a)"/>
+  <path class="ln" d="M870,390 L870,404" marker-end="url(#a)"/>
+  <path class="ln" d="M870,528 L870,542" marker-end="url(#a)"/>
+
+  <!-- bottom: import + ci + deploy -->
+  <rect x="40" y="690" width="400" height="140" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="5 4"/>
+  <text x="60" y="718" class="t b">Excel import (admin)</text>
+  <text x="60" y="740" class="s">ALL_DEPT_FAKE_AU.xlsx (fake data only) → POST /api/imports</text>
+  <text x="60" y="760" class="s">/preview (multer, in memory) → header-based parse → clean</text>
+  <text x="60" y="780" class="s">→ match insurers/products → upsert by importKey</text>
+  <text x="60" y="800" class="s">→ ImportBatch with error report (CSV download)</text>
+  <rect x="470" y="690" width="420" height="140" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="5 4"/>
+  <text x="490" y="718" class="t b">GitHub + GitHub Actions CI</text>
+  <text x="490" y="740" class="s">every push / PR: server Jest + Supertest on MongoDB 8,</text>
+  <text x="490" y="760" class="s">client Vitest + Testing Library, build, npm audit,</text>
+  <text x="490" y="780" class="s">check that no .xlsx / .csv / .env file is committed</text>
+  <text x="490" y="800" class="s">branch per Gantt task, commit messages start with ID</text>
+  <rect x="920" y="690" width="440" height="140" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="5 4"/>
+  <text x="940" y="718" class="t b">Staging (Gantt 5.3, free tiers, fake data)</text>
+  <text x="940" y="740" class="s">Vercel: client/ build (dist)</text>
+  <text x="940" y="760" class="s">Render: server/ web service (npm start)</text>
+  <text x="940" y="780" class="s">MongoDB Atlas M0, ap-southeast-2 (Sydney)</text>
+  <text x="940" y="800" class="s">Secrets only in environment variables (.env.example)</text>
+</svg>
