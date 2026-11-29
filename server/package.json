@@ -10,7 +10,8 @@
     "seed": "node scripts/seed.js",
     "test": "jest --runInBand --forceExit",
     "test:unit": "jest tests/unit",
-    "test:coverage": "jest --runInBand --forceExit --coverage"
+    "test:coverage": "jest --runInBand --forceExit --coverage",
+    "dev:nodb": "node scripts/dev-memory.js"
   },
   "engines": {
     "node": ">=20"

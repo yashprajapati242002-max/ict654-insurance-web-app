@@ -1,0 +1,43 @@
+/**
+ * Run the API without installing MongoDB: starts a local MongoDB with
+ * mongodb-memory-server (downloads the database binary once), keeps its data in
+ * server/.devdb so it survives restarts, seeds demo logins and reference data,
+ * optionally imports the FAKE workbook, then starts the API on PORT (4000).
+ *
+ *   npm run dev:nodb
+ *   npm run dev:nodb -- --excel "C:\path\to\ALL_DEPT_FAKE_AU.xlsx"
+ */
+const fs = require('fs');
+const path = require('path');
+const { MongoMemoryServer } = require('mongodb-memory-server');
+
+async function main() {
+  const dbPath = path.join(__dirname, '..', '.devdb');
+  fs.mkdirSync(dbPath, { recursive: true });
+  const firstRun = fs.readdirSync(dbPath).length === 0;
+  const mongo = await MongoMemoryServer.create({ instance: { dbPath, port: 27017, storageEngine: 'wiredTiger' } });
+  process.env.MONGODB_URI = mongo.getUri('policynest');
+  console.log(`Local MongoDB running at ${process.env.MONGODB_URI} (data in ${dbPath})`);
+
+  const excelIdx = process.argv.indexOf('--excel');
+  const excel = excelIdx > -1 ? process.argv[excelIdx + 1] : undefined;
+  if (firstRun || excel) {
+    const { execFileSync } = require('child_process');
+    const args = [path.join(__dirname, 'seed.js')];
+    if (excel) args.push('--excel', excel);
+    execFileSync(process.execPath, args, { stdio: 'inherit', env: process.env });
+  }
+
+  require('../src/server');
+  const stop = async () => {
+    await mongo.stop({ doCleanup: false });
+    process.exit(0);
+  };
+  process.on('SIGINT', stop);
+  process.on('SIGTERM', stop);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

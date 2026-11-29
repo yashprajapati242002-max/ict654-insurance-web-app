@@ -36,6 +36,8 @@ PolicyNest is a web application for a third-party insurance intermediary that pl
 
 You need Node.js 20+ and MongoDB running locally (or a MongoDB Atlas connection string).
 
+**No MongoDB installed?** Use `npm run dev:nodb` in `server/` instead of `npm run dev`. It downloads and starts a private local MongoDB (data kept in `server/.devdb`), seeds the demo logins on the first run, and starts the API. Add `-- --excel "<path to ALL_DEPT_FAKE_AU.xlsx>"` to import the fake data.
+
 ```bash
 # 1. API
 cd server
