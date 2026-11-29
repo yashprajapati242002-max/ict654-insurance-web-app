@@ -7,12 +7,10 @@
 const crypto = require('crypto');
 const fs = require('fs/promises');
 const path = require('path');
-const Family = require('../models/Family');
 const Customer = require('../models/Customer');
 const Insurer = require('../models/Insurer');
 const Product = require('../models/Product');
 const Policy = require('../models/Policy');
-const Renewal = require('../models/Renewal');
 const User = require('../models/User');
 const ImportBatch = require('../models/ImportBatch');
 const { readWorkbook } = require('./excel');
@@ -21,6 +19,7 @@ const { parsePhones } = require('../utils/phone');
 const { parseDateCell, startOfMonth, nextRenewalDue, today } = require('../utils/dates');
 const { splitTitle, looksLikeBusiness, upperKey, titleCase, clean } = require('../utils/text');
 const { jaroWinkler } = require('../utils/similarity');
+const { typeForProduct } = require('../constants');
 
 const SHEET_LINES = { MOTOR: 'MOTOR', HEALTH: 'HEALTH', PA: 'LIFE_PA', SME: 'SME', LIFE: 'LIFE_PA', HOME: 'HOME' };
 const MAX_ISSUES = 3000;
@@ -272,7 +271,7 @@ function analyse(workbook, refs) {
 }
 
 async function loadRefs() {
-  const [insurers, products, users] = await Promise.all([Insurer.find({ active: true }).lean(), Product.find({ active: true }).lean(), User.find({}).lean()]);
+  const [insurers, products, users] = await Promise.all([Insurer.find({ active: true }).lean(), Product.find({ active: true }).lean(), User.find({ isActive: true }).lean()]);
   return { insurers, products, users };
 }
 
@@ -297,110 +296,117 @@ async function previewImport(buffer) {
   return { summary, issues, sample };
 }
 
+function nationalNumber(phones) {
+  const p = phones.find((x) => x.valid) || phones[0];
+  if (!p) return '';
+  if (p.e164 && p.e164.startsWith('+61')) return `0${p.e164.slice(3)}`;
+  return String(p.raw || '').replace(/\D/g, '');
+}
+
+/**
+ * The register only gives the renewal month. The day is spread across the
+ * month (1-28) from a hash of the row, so renewal work does not all land on
+ * the 1st; such policies are flagged so staff know to confirm the exact date.
+ */
+function estimatedEndDate(row, now) {
+  const due = nextRenewalDue(row.lastRenewalMonth, now);
+  const day = 1 + (parseInt(row.importKey.slice(0, 6), 16) % 28);
+  return new Date(Date.UTC(due.getUTCFullYear(), due.getUTCMonth(), day));
+}
+
 /** Write the cleaned rows to the database. Re-importing the same file updates, it does not duplicate. */
 async function commitImport(buffer, { user, fileName = 'upload.xlsx', now = today() } = {}) {
   const workbook = await readWorkbook(buffer);
   const { rows, issues, summary } = analyse(workbook, await loadRefs());
   const batch = await ImportBatch.create({ fileName, uploadedBy: user && user._id, uploadedByName: user && user.name, summary, issues });
 
-  // 1. Families
-  const codes = [...new Set(rows.map((r) => r.groupCode))];
-  await Family.bulkWrite(codes.map((code) => ({ updateOne: { filter: { code }, update: { $setOnInsert: { code } }, upsert: true } })), { ordered: false });
-  const familyIds = new Map((await Family.find({ code: { $in: codes } }).select('code').lean()).map((f) => [f.code, f._id]));
-
-  // 2. Customers (one per family + cleaned name)
+  // 1. Customers: one per group code + cleaned name
   const byCustomer = new Map();
   for (const r of rows) {
     const key = `${r.groupCode}|${r.holder.key}`;
-    const c = byCustomer.get(key) || { family: familyIds.get(r.groupCode), nameKey: r.holder.key, fullName: r.holder.name, title: r.holder.title, isBusiness: r.isBusiness, phones: new Map(), referrerCode: r.referrer, agency: r.agency, flags: new Set() };
+    const c = byCustomer.get(key) || { groupCode: r.groupCode, nameKey: r.holder.key, name: r.holder.name, title: r.holder.title, isBusiness: r.isBusiness, phones: new Map(), referrerCode: r.referrer, agency: r.agency };
     for (const p of r.phones) c.phones.set(p.e164 || `raw:${p.raw}`, p);
     if (!c.title && r.holder.title) c.title = r.holder.title;
     if (!c.referrerCode && r.referrer) c.referrerCode = r.referrer;
     byCustomer.set(key, c);
   }
-  const existingCustomers = await Customer.find({ family: { $in: [...familyIds.values()] } }).select('family nameKey phones flags').lean();
-  const existingByKey = new Map(existingCustomers.map((c) => [`${c.family}|${c.nameKey}`, c]));
+  const codes = [...new Set(rows.map((r) => r.groupCode))];
+  const existingCustomers = await Customer.find({ groupCode: { $in: codes } }).select('groupCode nameKey phones').lean();
+  const existingByKey = new Map(existingCustomers.map((c) => [`${c.groupCode}|${c.nameKey}`, c]));
   const customerOps = [];
   for (const c of byCustomer.values()) {
     const phones = [...c.phones.values()];
     const flags = phones.some((p) => p.valid) ? [] : ['Check phone'];
-    const found = existingByKey.get(`${c.family}|${c.nameKey}`);
+    const found = existingByKey.get(`${c.groupCode}|${c.nameKey}`);
     if (found) {
       const have = new Set((found.phones || []).map((p) => p.e164 || `raw:${p.raw}`));
       const add = phones.filter((p) => !have.has(p.e164 || `raw:${p.raw}`));
       customerOps.push({ updateOne: { filter: { _id: found._id }, update: { $push: { phones: { $each: add } }, $addToSet: { flags: { $each: flags } } } } });
     } else {
-      customerOps.push({ insertOne: { document: { family: c.family, nameKey: c.nameKey, fullName: c.fullName, title: c.title, isBusiness: c.isBusiness, phones, referrerCode: c.referrerCode, agency: c.agency, flags } } });
+      customerOps.push({ insertOne: { document: { groupCode: c.groupCode, nameKey: c.nameKey, name: c.name, title: c.title, isBusiness: c.isBusiness, phone: nationalNumber(phones), phones, referrerCode: c.referrerCode, agency: c.agency, flags, createdBy: user && user._id } } });
     }
   }
   if (customerOps.length) await Customer.bulkWrite(customerOps, { ordered: false });
-  const customers = await Customer.find({ family: { $in: [...familyIds.values()] } }).select('family nameKey').lean();
-  const customerIds = new Map(customers.map((c) => [`${c.family}|${c.nameKey}`, c._id]));
+  const customers = await Customer.find({ groupCode: { $in: codes } }).select('groupCode nameKey').lean();
+  const customerIds = new Map(customers.map((c) => [`${c.groupCode}|${c.nameKey}`, c._id]));
 
-  // 3. Policies (upsert by importKey)
-  const policyOps = rows.map((r) => {
-    const family = familyIds.get(r.groupCode);
-    let status = 'active';
-    if (r.remarks.cancelled) status = 'cancelled';
-    else if (r.remarks.oldEntry) status = 'superseded';
-    return {
-      updateOne: {
-        filter: { importKey: r.importKey },
-        update: {
-          $set: {
-            customer: customerIds.get(`${family}|${r.holder.key}`),
-            family,
-            product: r.product ? r.product._id : undefined,
-            productRaw: r.productRaw,
-            line: r.line,
-            tier: r.tier,
-            insurer: r.insurer ? r.insurer._id : undefined,
-            insurerRaw: r.insurerRaw,
-            insurerMatch: r.insurerMatch,
-            vehicle: r.vehicle || undefined,
-            premium: r.premium,
-            lastRenewalMonth: r.lastRenewalMonth,
-            status,
-            remarks: r.remarks.notes,
-            flags: r.flags,
-            source: { batch: batch._id, sheet: r.sheet, row: r.row },
-          },
-        },
-        upsert: true,
-      },
-    };
-  });
-  if (policyOps.length) await Policy.bulkWrite(policyOps, { ordered: false });
-  const policies = await Policy.find({ importKey: { $in: rows.map((r) => r.importKey) } }).select('importKey').lean();
-  const policyIds = new Map(policies.map((p) => [p.importKey, p._id]));
-
-  // 4. Next renewal for each active policy, unless one is already open (staff work is kept)
-  const open = new Set((await Renewal.find({ policy: { $in: [...policyIds.values()] }, status: { $in: Renewal.OPEN_STATUSES } }).select('policy').lean()).map((r) => String(r.policy)));
-  const renewalDocs = [];
+  // 2. Policies (upsert by importKey). Renewal work staff already did is kept.
+  const existingPolicies = new Map((await Policy.find({ importKey: { $in: rows.map((r) => r.importKey) } }).select('importKey renewalStatus status').lean()).map((p) => [p.importKey, p]));
+  let skippedNoMonth = 0;
+  const policyOps = [];
   for (const r of rows) {
-    const policy = policyIds.get(r.importKey);
-    if (!r.lastRenewalMonth || r.remarks.cancelled || r.remarks.oldEntry || open.has(String(policy))) continue;
-    const family = familyIds.get(r.groupCode);
-    const flags = [];
-    if (!r.premium && !r.givenTo) flags.push('Not actioned last cycle');
-    renewalDocs.push({
-      policy,
-      customer: customerIds.get(`${family}|${r.holder.key}`),
-      family,
-      dueDate: nextRenewalDue(r.lastRenewalMonth, now),
-      status: 'upcoming',
+    if (!r.lastRenewalMonth) {
+      skippedNoMonth += 1;
+      continue;
+    }
+    const endDate = estimatedEndDate(r, now);
+    const startDate = new Date(Date.UTC(endDate.getUTCFullYear() - 1, endDate.getUTCMonth(), endDate.getUTCDate()));
+    let status = endDate < now ? 'expired' : 'active';
+    if (r.remarks.cancelled || r.remarks.oldEntry) status = 'cancelled';
+    const flags = [...r.flags, 'Renewal day estimated'];
+    if (!r.premium) flags.push('No premium');
+    const set = {
+      customerId: customerIds.get(`${r.groupCode}|${r.holder.key}`),
+      type: typeForProduct(r.product && r.product.code, r.line),
+      company: r.insurer ? r.insurer.name : 'Other',
+      productName: r.product ? r.product.name : r.productRaw || undefined,
+      productRaw: r.productRaw,
+      tier: r.tier,
+      insurerRaw: r.insurerRaw,
+      insurerMatch: r.insurerMatch,
+      vehicleNumber: r.vehicle || undefined,
+      code: r.referrer || undefined,
+      agency: r.agency || undefined,
+      agentName: r.agency || undefined,
+      premium: r.premium || 0,
+      remarks: r.remarks.notes,
+      flags,
       assignedTo: r.assignedTo ? r.assignedTo._id : undefined,
       assignedToName: r.assignedTo ? r.assignedTo.name : r.givenTo || undefined,
       assignedDate: r.assignedDate || undefined,
-      premium: r.premium,
-      previousPremium: r.premium,
-      flags,
-      history: [{ action: 'imported', byName: user ? user.name : 'import', note: `From ${r.sheet} row ${r.row}${r.remarks.done ? ' (last renewal marked DONE)' : ''}` }],
+      source: { batch: batch._id, sheet: r.sheet, row: r.row },
+    };
+    const found = existingPolicies.get(r.importKey);
+    if (!found) {
+      Object.assign(set, { startDate, endDate, status, policyNumber: `PN-${r.importKey.slice(0, 8).toUpperCase()}` });
+    } else if (found.status !== 'renewed') {
+      Object.assign(set, { startDate, endDate });
+      if (found.status !== 'cancelled') set.status = status;
+    }
+    policyOps.push({
+      updateOne: {
+        filter: { importKey: r.importKey },
+        update: {
+          $set: set,
+          $setOnInsert: { createdBy: user && user._id, renewalHistory: [{ action: 'imported', byName: user ? user.name : 'import', note: `From ${r.sheet} row ${r.row}${r.remarks.done ? ' (last renewal marked DONE)' : ''}` }] },
+        },
+        upsert: true,
+      },
     });
   }
-  if (renewalDocs.length) await Renewal.insertMany(renewalDocs, { ordered: false });
+  if (policyOps.length) await Policy.bulkWrite(policyOps, { ordered: false });
 
-  summary.created = { renewals: renewalDocs.length };
+  summary.created = { customers: customerOps.filter((o) => o.insertOne).length, policies: policyOps.length - existingPolicies.size, updatedPolicies: existingPolicies.size, skippedNoMonth };
   batch.summary = summary;
   batch.markModified('summary');
   await batch.save();

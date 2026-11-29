@@ -4,7 +4,7 @@ const { requireRole } = require('../middleware/auth');
 const { paging, assertId } = require('../utils/http');
 
 const router = express.Router();
-router.use(requireRole('admin'));
+router.use(requireRole('owner', 'manager'));
 
 router.get('/', async (req, res) => {
   const { limit, skip, page } = paging(req.query, 50);

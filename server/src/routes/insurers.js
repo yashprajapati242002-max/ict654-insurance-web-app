@@ -22,14 +22,14 @@ router.get('/:id', async (req, res) => {
   res.json({ insurer });
 });
 
-router.post('/', requireRole('admin'), async (req, res) => {
+router.post('/', requireRole('owner', 'manager'), async (req, res) => {
   requireFields(req.body, ['name']);
   const insurer = await Insurer.create(pick(req.body, EDITABLE));
   await audit(req, 'create', 'Insurer', insurer._id, `Created insurer ${insurer.name}`);
   res.status(201).json({ insurer });
 });
 
-router.patch('/:id', requireRole('admin'), async (req, res) => {
+router.patch('/:id', requireRole('owner', 'manager'), async (req, res) => {
   assertId(req.params.id);
   const insurer = await Insurer.findByIdAndUpdate(req.params.id, pick(req.body, EDITABLE), { new: true, runValidators: true });
   if (!insurer) throw new HttpError(404, 'Insurer not found');
@@ -38,7 +38,7 @@ router.patch('/:id', requireRole('admin'), async (req, res) => {
 });
 
 /** Teach the matcher a new spelling: POST { alias: "MEDIBNAK PVT" } */
-router.post('/:id/aliases', requireRole('admin'), async (req, res) => {
+router.post('/:id/aliases', requireRole('owner', 'manager'), async (req, res) => {
   assertId(req.params.id);
   requireFields(req.body, ['alias']);
   const alias = String(req.body.alias).toUpperCase().trim();
@@ -57,14 +57,14 @@ products.get('/', async (req, res) => {
   res.json({ products: await Product.find(filter).sort({ line: 1, name: 1 }) });
 });
 
-products.post('/', requireRole('admin'), async (req, res) => {
+products.post('/', requireRole('owner', 'manager'), async (req, res) => {
   requireFields(req.body, ['code', 'name', 'line']);
   const product = await Product.create(pick(req.body, ['code', 'name', 'line', 'aliases', 'active']));
   await audit(req, 'create', 'Product', product._id, `Created product ${product.name}`);
   res.status(201).json({ product });
 });
 
-products.patch('/:id', requireRole('admin'), async (req, res) => {
+products.patch('/:id', requireRole('owner', 'manager'), async (req, res) => {
   assertId(req.params.id);
   const product = await Product.findByIdAndUpdate(req.params.id, pick(req.body, ['name', 'line', 'aliases', 'active']), { new: true, runValidators: true });
   if (!product) throw new HttpError(404, 'Product not found');

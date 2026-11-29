@@ -1,46 +1,48 @@
 /**
- * Lead engine (Gantt 4.1 / backlog B10): finds opportunities in our own data.
+ * Lead engine: finds sales opportunities in our own data.
  *
  * Rules
- *  RENEWAL_DUE     an open renewal due within 45 days that nobody owns
- *  LAPSED          a policy that lapsed or was cancelled, or was not actioned last cycle
- *  CROSS_SELL_GAP  a family that holds health but no motor cover, or motor but no health
- *  FAMILY_UPSELL   a family member without a cover (health or PA) that others in the family hold
+ *  RENEWAL_DUE     an active policy ending within 45 days that nobody has called or owns
+ *  LAPSED          a policy that expired in the last 180 days and was not renewed
+ *  CROSS_SELL_GAP  a group that holds health cover but no motor, or motor but no health
+ *  FAMILY_UPSELL   a group member without a cover (health or PA) that others in the group hold
  *
  * Each lead records the rule that created it and plain-word reasons. Leads are
  * shown to staff; nothing is ever sent to a customer automatically.
  */
 const Customer = require('../models/Customer');
 const Policy = require('../models/Policy');
-const Renewal = require('../models/Renewal');
 const Lead = require('../models/Lead');
 const Consent = require('../models/Consent');
 const { scoreLead } = require('./scoring');
 const { daysBetween, today, addDays } = require('../utils/dates');
-const { LINES } = require('../data/products');
+const { TYPE_LABELS } = require('../constants');
 
 const RENEWAL_WINDOW_DAYS = 45;
+const LAPSED_WINDOW_DAYS = 180;
+const MOTOR = ['motor_2w', 'motor_4w', 'gcv'];
 
 /** Pure part: build lead candidates from plain data (easy to unit test). */
-function findCandidates({ customers, policies, renewals, consents, now = today() }) {
+function findCandidates({ customers, policies, consents, now = today() }) {
   const customerById = new Map(customers.map((c) => [String(c._id), c]));
-  const byFamily = new Map();
+  const groupKey = (c) => c.groupCode || `solo:${c._id}`;
+  const byGroup = new Map();
   for (const c of customers) {
-    const key = String(c.family || c._id);
-    if (!byFamily.has(key)) byFamily.set(key, { members: [], policies: [], premium: 0 });
-    byFamily.get(key).members.push(c);
+    const key = groupKey(c);
+    if (!byGroup.has(key)) byGroup.set(key, { members: [], policies: [], premium: 0 });
+    byGroup.get(key).members.push(c);
   }
-  const familyOf = (customerId) => {
+  const groupOf = (customerId) => {
     const c = customerById.get(String(customerId));
-    return c ? byFamily.get(String(c.family || c._id)) : null;
+    return c ? byGroup.get(groupKey(c)) : null;
   };
   for (const p of policies) {
-    const fam = familyOf(p.customer);
-    if (!fam) continue;
-    fam.policies.push(p);
-    if (p.status === 'active' && p.premium) fam.premium += p.premium;
+    const g = groupOf(p.customerId);
+    if (!g) continue;
+    g.policies.push(p);
+    if (p.status === 'active' && p.premium) g.premium += p.premium;
   }
-  const activeCount = (fam) => fam.policies.filter((p) => p.status === 'active').length;
+  const activeCount = (g) => g.policies.filter((p) => p.status === 'active').length;
   const hasPhone = (c) => (c.phones || []).some((p) => p.valid);
   const consentOf = (c) => {
     const cur = consents.get(String(c._id)) || {};
@@ -50,60 +52,56 @@ function findCandidates({ customers, policies, renewals, consents, now = today()
 
   const out = [];
   const push = (c, rule, ruleKey, title, reasons, extra = {}) => {
-    const fam = familyOf(c._id);
+    const g = groupOf(c._id);
     const requiresConsent = rule !== 'RENEWAL_DUE';
     const consent = consentOf(c);
     if (requiresConsent && consent === 'withdrawn') return; // unsubscribed: never shown as a sales lead
-    const { score, breakdown } = scoreLead({ rule, familyPolicies: activeCount(fam), familyPremium: fam.premium, daysToDue: extra.daysToDue, hasValidPhone: hasPhone(c), consent, requiresConsent });
-    out.push({ customer: c._id, family: c.family, rule, ruleKey, title, reasons, suggestedLine: extra.suggestedLine, requiresConsent, score, scoreBreakdown: breakdown });
+    const { score, breakdown } = scoreLead({ rule, familyPolicies: activeCount(g), familyPremium: g.premium, daysToDue: extra.daysToDue, hasValidPhone: hasPhone(c), consent, requiresConsent });
+    out.push({ customer: c._id, groupCode: c.groupCode, policy: extra.policy, rule, ruleKey, title, reasons, suggestedLine: extra.suggestedLine, requiresConsent, score, scoreBreakdown: breakdown });
   };
+  const what = (p) => p.productName || TYPE_LABELS[p.type] || 'Policy';
 
-  const policyById = new Map(policies.map((p) => [String(p._id), p]));
+  // Customers who already renewed a policy of the same type (a newer active one exists)
+  const renewedKey = new Set(policies.filter((p) => p.status === 'active').map((p) => `${p.customerId}|${p.type}`));
 
-  // RENEWAL_DUE
-  for (const r of renewals) {
-    if (!['upcoming'].includes(r.status) || r.assignedTo) continue;
-    const days = daysBetween(now, new Date(r.dueDate));
-    if (days > RENEWAL_WINDOW_DAYS) continue;
-    const c = customerById.get(String(r.customer));
-    if (!c) continue;
-    const policy = policyById.get(String(r.policy));
-    const what = policy && policy.productName ? policy.productName : 'Policy';
-    push(c, 'RENEWAL_DUE', String(r._id), `${what} renewal due${days < 0 ? ' (overdue)' : ''}`, [days < 0 ? `Was due ${-days} days ago` : `Due in ${days} days`, 'No staff member is assigned'], { daysToDue: days });
-  }
-
-  // LAPSED
-  const notActioned = new Set(renewals.filter((r) => (r.flags || []).includes('Not actioned last cycle')).map((r) => String(r.policy)));
   for (const p of policies) {
-    const lapsed = ['lapsed', 'cancelled'].includes(p.status);
-    if (!lapsed && !notActioned.has(String(p._id))) continue;
-    const c = customerById.get(String(p.customer));
+    const c = customerById.get(String(p.customerId));
     if (!c) continue;
-    const what = p.productName || 'Policy';
-    push(c, 'LAPSED', String(p._id), `Win back: ${what}`, [lapsed ? `Policy is ${p.status}` : 'Last renewal had no premium and no staff member recorded, so it may not have renewed']);
+    const days = daysBetween(now, new Date(p.endDate));
+    // RENEWAL_DUE
+    if (p.status === 'active' && days <= RENEWAL_WINDOW_DAYS && p.renewalStatus === 'pending' && !p.assignedTo) {
+      push(c, 'RENEWAL_DUE', String(p._id), `${what(p)} renewal due`, [days < 0 ? `Ended ${-days} days ago` : `Ends in ${days} days`, 'No staff member has called yet'], { daysToDue: days, policy: p._id });
+    }
+    // LAPSED
+    if (p.status === 'expired' && days >= -LAPSED_WINDOW_DAYS && !renewedKey.has(`${p.customerId}|${p.type}`)) {
+      push(c, 'LAPSED', String(p._id), `Win back: ${what(p)}`, [`Policy ended ${-days} days ago and was not renewed with us`], { policy: p._id });
+    }
   }
 
-  // CROSS_SELL_GAP and FAMILY_UPSELL work on family groups of people (not businesses)
-  for (const fam of byFamily.values()) {
-    const people = fam.members.filter((m) => !m.isBusiness);
+  // CROSS_SELL_GAP and FAMILY_UPSELL work on groups of people (not businesses)
+  for (const g of byGroup.values()) {
+    const people = g.members.filter((m) => !m.isBusiness);
     if (!people.length) continue;
-    const active = fam.policies.filter((p) => p.status === 'active');
-    const lines = new Set(active.map((p) => p.line));
-    const lead = [...people].sort((a, b) => active.filter((p) => String(p.customer) === String(b._id)).length - active.filter((p) => String(p.customer) === String(a._id)).length)[0];
-    const familyKey = String(lead.family || lead._id);
-    if (lines.has('HEALTH') && !lines.has('MOTOR')) {
-      push(lead, 'CROSS_SELL_GAP', `${familyKey}:MOTOR`, 'Offer motor insurance', ['Family holds private health cover with us', 'No car or motorcycle policy with us'], { suggestedLine: 'MOTOR' });
+    const active = g.policies.filter((p) => p.status === 'active');
+    const types = new Set(active.map((p) => p.type));
+    const hasMotor = MOTOR.some((t) => types.has(t));
+    const count = (m) => active.filter((p) => String(p.customerId) === String(m._id)).length;
+    const lead = [...people].sort((a, b) => count(b) - count(a))[0];
+    const key = lead.groupCode || String(lead._id);
+    if (types.has('health') && !hasMotor) {
+      push(lead, 'CROSS_SELL_GAP', `${key}:MOTOR`, 'Offer car or motorcycle insurance', ['Group holds private health cover with us', 'No vehicle policy with us'], { suggestedLine: 'motor_4w' });
     }
-    if (lines.has('MOTOR') && !lines.has('HEALTH')) {
-      push(lead, 'CROSS_SELL_GAP', `${familyKey}:HEALTH`, 'Offer private health cover', ['Family insures a vehicle with us', 'No private health policy with us'], { suggestedLine: 'HEALTH' });
+    if (hasMotor && !types.has('health')) {
+      push(lead, 'CROSS_SELL_GAP', `${key}:HEALTH`, 'Offer private health cover', ['Group insures a vehicle with us', 'No private health policy with us'], { suggestedLine: 'health' });
     }
     if (people.length < 2) continue;
-    for (const line of ['HEALTH', 'LIFE_PA']) {
-      const holders = people.filter((m) => active.some((p) => p.line === line && String(p.customer) === String(m._id)));
+    for (const type of ['health', 'pa']) {
+      const holders = people.filter((m) => active.some((p) => p.type === type && String(p.customerId) === String(m._id)));
       if (!holders.length) continue;
+      const label = TYPE_LABELS[type].toLowerCase();
       for (const m of people) {
         if (holders.includes(m)) continue;
-        push(m, 'FAMILY_UPSELL', `${m._id}:${line}`, `Offer ${LINES[line].toLowerCase()} cover`, [`${holders.length} other family member${holders.length > 1 ? 's hold' : ' holds'} ${LINES[line].toLowerCase()} cover with us`, `${m.fullName} has none`], { suggestedLine: line });
+        push(m, 'FAMILY_UPSELL', `${m._id}:${type}`, `Offer ${label} cover`, [`${holders.length} other family member${holders.length > 1 ? 's hold' : ' holds'} ${label} cover with us`, `${m.name} has none`], { suggestedLine: type });
       }
     }
   }
@@ -112,14 +110,12 @@ function findCandidates({ customers, policies, renewals, consents, now = today()
 
 /** Load data, run the rules and save leads. Open leads are refreshed; closed ones are left alone. */
 async function generateLeads({ now = today() } = {}) {
-  const [customers, policies, renewals] = await Promise.all([
-    Customer.find({ mergedInto: null, active: true }).select('family fullName phones isBusiness').lean(),
-    Policy.find({}).select('customer line status premium product').populate('product', 'name').lean(),
-    Renewal.find({ status: { $in: Renewal.OPEN_STATUSES }, dueDate: { $lte: addDays(now, 400) } }).select('policy customer dueDate status assignedTo flags').lean(),
+  const [customers, policies] = await Promise.all([
+    Customer.find({ mergedInto: null }).select('groupCode name phones isBusiness').lean(),
+    Policy.find({ endDate: { $gte: addDays(now, -LAPSED_WINDOW_DAYS - 1) } }).select('customerId type status premium productName endDate renewalStatus assignedTo').lean(),
   ]);
-  for (const p of policies) p.productName = p.product ? p.product.name : undefined;
   const consents = await Consent.currentFor(customers.map((c) => c._id));
-  const candidates = findCandidates({ customers, policies, renewals, consents, now });
+  const candidates = findCandidates({ customers, policies, consents, now });
 
   const generatedAt = new Date();
   const existing = await Lead.find({}).select('rule ruleKey status').lean();
@@ -138,7 +134,7 @@ async function generateLeads({ now = today() } = {}) {
     }
   }
   if (ops.length) await Lead.bulkWrite(ops, { ordered: false });
-  // Unworked leads whose reason has gone (e.g. the renewal was assigned) are closed
+  // Unworked leads whose reason has gone (e.g. the renewal was called) are closed
   const stale = await Lead.updateMany(
     { status: 'new', assignedTo: null, $or: [{ lastGeneratedAt: { $lt: generatedAt } }, { lastGeneratedAt: null }] },
     { $set: { status: 'closed', outcome: { result: 'no_longer_applies', at: generatedAt } } },

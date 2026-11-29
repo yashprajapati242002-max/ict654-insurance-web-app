@@ -19,7 +19,7 @@ const upload = multer({
   },
 });
 
-router.use(requireRole('admin'));
+router.use(requireRole('owner', 'manager'));
 
 function needFile(req) {
   if (!req.file) throw new HttpError(400, 'Attach the workbook as "file"');

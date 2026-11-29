@@ -1,7 +1,7 @@
 const config = require('../config');
 
 function notFound(req, res) {
-  res.status(404).json({ error: 'Not found' });
+  res.status(404).json({ success: false, message: 'Not found', error: 'Not found' });
 }
 
 // eslint-disable-next-line no-unused-vars
@@ -25,7 +25,8 @@ function errorHandler(err, req, res, next) {
     // eslint-disable-next-line no-console
     console.error(err);
   }
-  res.status(status).json({ error: status >= 500 && config.env === 'production' ? 'Something went wrong' : message, details: err.details });
+  const shown = status >= 500 && config.env === 'production' ? 'Something went wrong' : message;
+  res.status(status).json({ success: false, message: shown, error: shown, details: err.details });
 }
 
 module.exports = { notFound, errorHandler };

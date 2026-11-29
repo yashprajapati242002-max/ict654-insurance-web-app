@@ -25,7 +25,7 @@ router.post('/login', loginLimiter, async (req, res) => {
   const email = String(req.body.email).toLowerCase().trim();
   const user = await User.findOne({ email }).select('+passwordHash +failedLogins +lockUntil');
   const generic = new HttpError(401, 'Email or password is incorrect');
-  if (!user || !user.active) throw generic;
+  if (!user || !user.isActive) throw generic;
   if (user.isLocked()) {
     throw new HttpError(423, `Account locked after ${config.maxFailedLogins} failed attempts. Try again in ${config.lockMinutes} minutes or ask an admin.`);
   }
@@ -45,25 +45,25 @@ router.post('/login', loginLimiter, async (req, res) => {
   }
   user.failedLogins = 0;
   user.lockUntil = undefined;
-  user.lastLoginAt = new Date();
+  user.lastLogin = new Date();
   await user.save();
   req.user = user;
   await audit(req, 'login', 'User', user._id, 'Logged in');
   const token = signToken(user);
   res.cookie(config.cookieName, token, cookieOptions());
-  res.json({ user: user.toSafeJSON() });
+  res.json({ success: true, user: user.toSafeJSON() });
 });
 
 router.post('/logout', (req, res) => {
   res.clearCookie(config.cookieName, { ...cookieOptions(), maxAge: undefined });
-  res.json({ ok: true });
+  res.json({ success: true, message: 'Logged out' });
 });
 
 router.get('/me', requireAuth, (req, res) => {
-  res.json({ user: req.user.toSafeJSON() });
+  res.json({ success: true, user: req.user.toSafeJSON() });
 });
 
-router.post('/change-password', requireAuth, async (req, res) => {
+async function changePassword(req, res) {
   requireFields(req.body, ['currentPassword', 'newPassword']);
   const user = await User.findById(req.user._id).select('+passwordHash');
   if (!(await user.checkPassword(String(req.body.currentPassword)))) throw new HttpError(400, 'Current password is incorrect');
@@ -71,7 +71,10 @@ router.post('/change-password', requireAuth, async (req, res) => {
   await user.setPassword(req.body.newPassword);
   await user.save();
   await audit(req, 'update', 'User', user._id, 'Changed own password');
-  res.json({ ok: true });
-});
+  res.json({ success: true, message: 'Password updated' });
+}
+
+router.post('/change-password', requireAuth, changePassword);
+router.put('/change-password', requireAuth, changePassword);
 
 module.exports = router;

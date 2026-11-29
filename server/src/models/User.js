@@ -1,20 +1,20 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
-
-const ROLES = ['admin', 'staff'];
+const { ROLES } = require('../constants');
 
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, select: false },
-    role: { type: String, enum: ROLES, default: 'staff' },
-    active: { type: Boolean, default: true },
+    role: { type: String, enum: ROLES, default: 'renewal_employee' },
+    isActive: { type: Boolean, default: true },
+    phone: { type: String, trim: true },
     // Names this person appears under in the old Excel "GIVEN TO" column
     registerAliases: [{ type: String, uppercase: true, trim: true }],
     failedLogins: { type: Number, default: 0, select: false },
     lockUntil: { type: Date, select: false },
-    lastLoginAt: Date,
+    lastLogin: Date,
   },
   { timestamps: true },
 );
@@ -33,8 +33,28 @@ userSchema.methods.isLocked = function isLocked() {
 };
 
 userSchema.methods.toSafeJSON = function toSafeJSON() {
-  return { id: this._id, name: this.name, email: this.email, role: this.role, active: this.active, registerAliases: this.registerAliases, lastLoginAt: this.lastLoginAt };
+  return {
+    _id: this._id,
+    id: this._id,
+    name: this.name,
+    email: this.email,
+    role: this.role,
+    isActive: this.isActive,
+    phone: this.phone,
+    registerAliases: this.registerAliases,
+    lastLogin: this.lastLogin,
+    createdAt: this.createdAt,
+  };
 };
+
+userSchema.set('toJSON', {
+  transform: (doc, ret) => {
+    delete ret.passwordHash;
+    delete ret.failedLogins;
+    delete ret.lockUntil;
+    return ret;
+  },
+});
 
 /** Password rule: at least 10 characters with a letter and a number. */
 userSchema.statics.isStrongPassword = (pw) => typeof pw === 'string' && pw.length >= 10 && /[A-Za-z]/.test(pw) && /\d/.test(pw);

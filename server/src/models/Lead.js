@@ -11,12 +11,13 @@ const OUTCOMES = ['interested', 'quoted', 'sold', 'not_interested', 'no_answer',
 const leadSchema = new mongoose.Schema(
   {
     customer: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer', required: true, index: true },
-    family: { type: mongoose.Schema.Types.ObjectId, ref: 'Family' },
+    groupCode: String,
     rule: { type: String, enum: RULES, required: true, index: true },
     ruleKey: { type: String, required: true },
     title: { type: String, required: true },
     reasons: [String],
-    suggestedLine: String,
+    policy: { type: mongoose.Schema.Types.ObjectId, ref: 'Policy' },
+    suggestedLine: String, // suggested policy type
     score: { type: Number, min: 0, max: 100, index: true },
     scoreBreakdown: [{ _id: false, factor: String, points: Number, reason: String }],
     // Marketing leads need recorded consent before anyone calls (Spam Act 2003 / DNCR)

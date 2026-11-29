@@ -26,32 +26,32 @@ router.get('/', async (req, res) => {
   if (req.query.minScore) filter.score = { $gte: Number(req.query.minScore) };
   if (req.query.consent === 'ready') filter.requiresConsent = false;
   const [leads, total] = await Promise.all([
-    Lead.find(filter).populate('customer', 'fullName title phones isBusiness').populate('family', 'code').populate('assignedTo', 'name').sort({ score: -1, _id: 1 }).skip(skip).limit(limit),
+    Lead.find(filter).populate('customer', 'name title phone phones isBusiness groupCode').populate('policy', 'policyNumber type company endDate').populate('assignedTo', 'name').sort({ score: -1, _id: 1 }).skip(skip).limit(limit),
     Lead.countDocuments(filter),
   ]);
   // Show each lead's current consent so staff know before they pick up the phone
   const consents = await Consent.currentFor(leads.map((l) => l.customer && l.customer._id).filter(Boolean));
-  res.json({ leads: leads.map((l) => ({ ...l.toObject(), consent: consents.get(String(l.customer && l.customer._id)) || {} })), total, page, limit });
+  res.json({ success: true, data: leads.map((l) => ({ ...l.toObject(), consent: consents.get(String(l.customer && l.customer._id)) || {} })), total, page, limit });
 });
 
 router.post('/generate', async (req, res) => {
   const result = await generateLeads();
   await audit(req, 'generate', 'Lead', null, `Lead engine: ${JSON.stringify(result)}`);
-  res.json(result);
+  res.json({ success: true, ...result });
 });
 
 router.get('/fairness', async (req, res) => {
   const leads = await Lead.find({ status: { $in: Lead.OPEN_LEAD_STATUSES } }).select('score customer').populate('customer', 'phones isBusiness').lean();
-  res.json(fairnessReport(leads));
+  res.json({ success: true, data: fairnessReport(leads) });
 });
 
 router.get('/:id', async (req, res) => {
   assertId(req.params.id);
-  const lead = await Lead.findById(req.params.id).populate('customer').populate('family', 'code').populate('assignedTo', 'name');
+  const lead = await Lead.findById(req.params.id).populate('customer').populate('policy', 'policyNumber type company endDate').populate('assignedTo', 'name');
   if (!lead) throw new HttpError(404, 'Lead not found');
   const consent = (await Consent.currentFor([lead.customer._id])).get(String(lead.customer._id)) || {};
-  await audit(req, 'view', 'Lead', lead._id, `Viewed lead for ${lead.customer.fullName}`);
-  res.json({ lead, consent });
+  await audit(req, 'view', 'Lead', lead._id, `Viewed lead for ${lead.customer.name}`);
+  res.json({ success: true, data: lead, consent });
 });
 
 /**
@@ -70,7 +70,7 @@ router.patch('/:id', async (req, res) => {
     let user = null;
     if (assignedTo) {
       assertId(assignedTo, 'assignedTo');
-      user = await User.findOne({ _id: assignedTo, active: true });
+      user = await User.findOne({ _id: assignedTo, isActive: true });
       if (!user) throw new HttpError(400, 'Staff member not found');
     }
     lead.assignedTo = user ? user._id : null;
@@ -98,7 +98,7 @@ router.patch('/:id', async (req, res) => {
   }
   await lead.save();
   await audit(req, 'update', 'Lead', lead._id, `Lead ${lead.status}${lead.outcome && lead.outcome.result ? ` (${lead.outcome.result})` : ''}`);
-  res.json({ lead });
+  res.json({ success: true, data: lead });
 });
 
 module.exports = router;

@@ -15,24 +15,35 @@ function createApp() {
   app.use(helmet());
   app.use(cors({ origin: config.clientOrigin, credentials: true }));
   app.use(express.json({ limit: '1mb' }));
+  app.use(express.urlencoded({ extended: false, limit: '1mb' }));
   app.use(cookieParser());
   if (config.env === 'development') app.use(morgan('dev'));
   app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: config.env === 'test' ? 10000 : 300, standardHeaders: 'draft-7', legacyHeaders: false }));
 
-  app.get('/api/health', (req, res) => res.json({ ok: true, service: 'policynest-api' }));
+  app.get('/api/health', (req, res) => res.json({ ok: true, success: true, service: 'policynest-api' }));
   app.use('/api/auth', require('./routes/auth'));
+  // Public website contact form (POST is open, reading needs a login)
+  app.use('/api/contact', require('./routes/contact'));
 
   // Everything below needs a login
   const api = express.Router();
   api.use(requireAuth);
-  api.use('/users', require('./routes/users'));
-  api.use('/families', require('./routes/families'));
+  api.use('/staff', require('./routes/staff'));
   api.use('/customers', require('./routes/customers'));
+  api.use('/policies/:policyId/quotations', require('./routes/quotations'));
+  api.use('/policies', require('./routes/policies'));
+  api.use('/claims', require('./routes/claims'));
+  api.use('/collections', require('./routes/collections'));
+  api.use('/commissions', require('./routes/commissions'));
+  api.use('/contests', require('./routes/contests'));
+  api.use('/groups', require('./routes/groups'));
+  api.use('/reminders', require('./routes/reminders'));
+  api.use('/escalations', require('./routes/escalations'));
+  api.use('/daily-logs', require('./routes/dailyLogs'));
+  api.use('/files', require('./routes/files'));
   const { insurers, products } = require('./routes/insurers');
   api.use('/insurers', insurers);
   api.use('/products', products);
-  api.use('/policies', require('./routes/policies'));
-  api.use('/renewals', require('./routes/renewals'));
   api.use('/imports', require('./routes/imports'));
   api.use('/leads', require('./routes/leads'));
   api.use('/consents', require('./routes/consents'));

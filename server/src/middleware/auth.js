@@ -25,7 +25,7 @@ async function requireAuth(req, res, next) {
     return next(new HttpError(401, 'Your session has expired, please log in again'));
   }
   const user = await User.findById(payload.sub);
-  if (!user || !user.active) return next(new HttpError(401, 'Account not active'));
+  if (!user || !user.isActive) return next(new HttpError(401, 'Account not active'));
   req.user = user;
   return next();
 }

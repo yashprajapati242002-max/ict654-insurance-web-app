@@ -34,3 +34,17 @@ function assertId(id, label = 'id') {
 }
 
 module.exports = { HttpError, pick, requireFields, paging, assertId };
+
+/** Today's date in Sydney as YYYY-MM-DD (the business works on Australian time). */
+function sydneyDate(d = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+}
+
+/** Case-insensitive regexes for search: names match from the start of a word, codes and numbers anywhere. */
+function searchRegexes(text) {
+  const esc = String(text).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return { nameRe: { $regex: `\\b${esc}`, $options: 'i' }, looseRe: { $regex: esc, $options: 'i' } };
+}
+
+module.exports.sydneyDate = sydneyDate;
+module.exports.searchRegexes = searchRegexes;
