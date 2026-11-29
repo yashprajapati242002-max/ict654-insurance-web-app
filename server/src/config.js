@@ -17,6 +17,8 @@ const config = {
   // Renewal reminders (backlog B09)
   reminderDays: [30, 14, 7],
   uploadLimitBytes: 10 * 1024 * 1024,
+  // Demo site: create the demo logins and reference data on start-up (fake data only)
+  demoAccounts: process.env.DEMO_ACCOUNTS === 'true',
 };
 
 if (!config.jwtSecret) {

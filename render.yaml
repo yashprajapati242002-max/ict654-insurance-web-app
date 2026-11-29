@@ -1,0 +1,25 @@
+# Render Blueprint: the API and the built staff portal run as one free web service.
+# The database is MongoDB Atlas (free M0); paste its connection string as MONGODB_URI.
+services:
+  - type: web
+    name: policynest
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: cd client && npm ci --include=dev && npm run build && cd ../server && npm ci --omit=dev
+    startCommand: cd server && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      # Creates the demo logins (fake data only) the first time the site starts
+      - key: DEMO_ACCOUNTS
+        value: "true"

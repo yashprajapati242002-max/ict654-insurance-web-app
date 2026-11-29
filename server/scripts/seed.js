@@ -12,31 +12,13 @@ const mongoose = require('mongoose');
 const config = require('../src/config');
 const User = require('../src/models/User');
 const { seedReferenceData } = require('../src/services/reference');
-
-// The project team. registerAliases are the (fake) names in the register's
-// GIVEN TO column, so imported renewals land with the right person.
-const TEAM = [
-  { name: 'Yash Natvarbhai Prajapati', email: 'yash@policynest.test', role: 'manager', registerAliases: ['MITCHELL', 'NABIL', 'NABILL', 'HUDSON'] },
-  { name: 'Mohammed Ashraf Ali', email: 'mohammed@policynest.test', role: 'renewal_employee', registerAliases: ['COOPER', 'COOPRE', 'DINA', 'TOM'] },
-  { name: 'Abdul Sami Md', email: 'abdulsami@policynest.test', role: 'renewal_employee', registerAliases: ['JULIE', 'JIN', 'HYUN', 'YONG'] },
-];
+const { ensureDemoAccounts } = require('../src/services/demoAccounts');
 
 function argValue(flag) {
   const i = process.argv.indexOf(flag);
   if (i === -1) return undefined;
   const next = process.argv[i + 1];
   return next && !next.startsWith('--') ? next : true;
-}
-
-async function upsertUser({ name, email, role, password, registerAliases = [] }) {
-  let user = await User.findOne({ email });
-  if (!user) {
-    user = new User({ name, email, role, registerAliases });
-    await user.setPassword(password);
-    await user.save();
-    console.log(`  created ${role} ${email}`);
-  }
-  return user;
 }
 
 async function main() {
@@ -47,8 +29,7 @@ async function main() {
     console.log('Database reset');
   }
   console.log('Users');
-  await upsertUser({ name: 'PolicyNest', email: process.env.SEED_ADMIN_EMAIL || 'admin@policynest.test', role: 'owner', password: process.env.SEED_ADMIN_PASSWORD || 'ChangeMe!2026' });
-  for (const member of TEAM) await upsertUser({ ...member, password: process.env.SEED_STAFF_PASSWORD || 'Staff!2026' });
+  await ensureDemoAccounts(console.log);
   console.log('Reference data', await seedReferenceData());
 
   const excel = argValue('--excel');

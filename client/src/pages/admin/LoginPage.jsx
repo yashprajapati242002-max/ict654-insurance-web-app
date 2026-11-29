@@ -61,12 +61,15 @@ export default function LoginPage() {
             </button>
           </form>
 
+          {/* Demo logins are shown on local copies only, never on the live site */}
+          {import.meta.env.DEV && (
           <div className="mt-6 p-4 bg-brand-50 rounded-xl text-xs text-gray-500 space-y-1">
             <p className="font-semibold text-brand-700">Demo logins (fake data only):</p>
             <p>Owner: admin@policynest.test / ChangeMe!2026</p>
             <p>Manager: yash@policynest.test / Staff!2026</p>
             <p>Renewal staff: mohammed@ or abdulsami@policynest.test / Staff!2026</p>
           </div>
+          )}
         </div>
 
         <p className="text-center text-white/60 text-sm mt-6">

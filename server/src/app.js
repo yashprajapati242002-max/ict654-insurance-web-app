@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -50,6 +52,13 @@ function createApp() {
   api.use('/dashboard', require('./routes/dashboard'));
   api.use('/audit', require('./routes/audit'));
   app.use('/api', api);
+
+  // One-service deployment: serve the built staff portal from client/dist
+  const dist = path.join(__dirname, '..', '..', 'client', 'dist');
+  if (config.env !== 'test' && fs.existsSync(path.join(dist, 'index.html'))) {
+    app.use(express.static(dist, { index: false, maxAge: '1h' }));
+    app.get(/^\/(?!api(\/|$)).*/, (req, res) => res.sendFile(path.join(dist, 'index.html')));
+  }
 
   app.use(notFound);
   app.use(errorHandler);
