@@ -6,6 +6,7 @@
  *
  *   npm run dev:nodb
  *   npm run dev:nodb -- --excel "C:\path\to\ALL_DEPT_FAKE_AU.xlsx"
+ *   npm run dev:nodb -- --reset       # wipe the local data and start again
  */
 const fs = require('fs');
 const path = require('path');
@@ -21,9 +22,11 @@ async function main() {
 
   const excelIdx = process.argv.indexOf('--excel');
   const excel = excelIdx > -1 ? process.argv[excelIdx + 1] : undefined;
-  if (firstRun || excel) {
+  const reset = process.argv.includes('--reset');
+  if (firstRun || excel || reset) {
     const { execFileSync } = require('child_process');
     const args = [path.join(__dirname, 'seed.js')];
+    if (reset) args.push('--reset');
     if (excel) args.push('--excel', excel);
     execFileSync(process.execPath, args, { stdio: 'inherit', env: process.env });
   }
