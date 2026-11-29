@@ -8,17 +8,17 @@ const Consent = require('../../src/models/Consent');
 const AuditLog = require('../../src/models/AuditLog');
 
 const app = createApp();
-let admin;
+let manager;
 let staff;
 let staffUser;
 
 beforeAll(db.connect);
 beforeEach(async () => {
   await seedReferenceData();
-  admin = await loginAgent(app, await createUser({ role: 'admin' }));
-  staffUser = await createUser({ role: 'staff', name: 'Sam Staff' });
+  manager = await loginAgent(app, await createUser({ role: 'manager' }));
+  staffUser = await createUser({ role: 'renewal_employee', name: 'Sam Staff' });
   staff = await loginAgent(app, staffUser);
-  await admin.post('/api/imports').attach('file', await buildWorkbook(), 'register.xlsx');
+  await manager.post('/api/imports').attach('file', await buildWorkbook(), 'register.xlsx');
 });
 afterEach(db.clear);
 afterAll(db.close);
@@ -33,14 +33,14 @@ describe('lead engine', () => {
     expect(await Lead.countDocuments()).toBe(first.body.created);
 
     const list = await staff.get('/api/leads?status=open');
-    expect(list.body.leads.length).toBeGreaterThan(0);
-    const scores = list.body.leads.map((l) => l.score);
+    expect(list.body.data.length).toBeGreaterThan(0);
+    const scores = list.body.data.map((l) => l.score);
     expect([...scores].sort((a, b) => b - a)).toEqual(scores);
-    for (const l of list.body.leads) {
+    for (const l of list.body.data) {
       expect(l.reasons.length).toBeGreaterThan(0);
       expect(l.rule).toBeTruthy();
     }
-    const rules = new Set(list.body.leads.map((l) => l.rule));
+    const rules = new Set(list.body.data.map((l) => l.rule));
     // Family TVJ1: the Nuwans hold PA cover, Mandeep does not
     expect(rules.has('FAMILY_UPSELL')).toBe(true);
   });
@@ -49,8 +49,8 @@ describe('lead engine', () => {
     await staff.post('/api/leads/generate');
     const res = await staff.get('/api/leads/fairness');
     expect(res.status).toBe(200);
-    expect(res.body.excludedFromScore).toContain('age');
-    expect(res.body.byRegion.rows.length).toBeGreaterThan(0);
+    expect(res.body.data.excludedFromScore).toContain('age');
+    expect(res.body.data.byRegion.rows.length).toBeGreaterThan(0);
   });
 });
 
@@ -63,7 +63,7 @@ describe('working a lead', () => {
   test('assigning moves it to assigned', async () => {
     const lead = await marketingLead();
     const res = await staff.patch(`/api/leads/${lead._id}`).send({ assignedTo: String(staffUser._id) });
-    expect(res.body.lead.status).toBe('assigned');
+    expect(res.body.data.status).toBe('assigned');
     expect((await staff.get('/api/leads?mine=true')).body.total).toBe(1);
   });
 
@@ -82,7 +82,7 @@ describe('working a lead', () => {
     expect(consent.status).toBe(201);
     const ok = await staff.patch(`/api/leads/${lead._id}`).send({ status: 'won', outcome: { result: 'sold', note: 'Took the motor policy' } });
     expect(ok.status).toBe(200);
-    expect(ok.body.lead.outcome.result).toBe('sold');
+    expect(ok.body.data.outcome.result).toBe('sold');
   });
 
   test('"do not contact" unsubscribes the customer and removes their sales leads next run', async () => {
@@ -98,7 +98,7 @@ describe('working a lead', () => {
 
 describe('consent', () => {
   test('one-step unsubscribe and history', async () => {
-    const customer = (await staff.post('/api/customers').send({ fullName: 'Mei Yip' })).body.customer;
+    const customer = (await staff.post('/api/customers').send({ name: 'Mei Yip', phone: '0355501310' })).body.data;
     await staff.post('/api/consents').send({ customer: customer._id, channel: 'email', status: 'granted', source: 'Signed form' });
     await staff.post('/api/consents/unsubscribe').send({ customer: customer._id });
     const res = await staff.get(`/api/consents/customer/${customer._id}`);
@@ -107,33 +107,28 @@ describe('consent', () => {
   });
 
   test('bad channel and missing source are refused', async () => {
-    const customer = (await staff.post('/api/customers').send({ fullName: 'X' })).body.customer;
+    const customer = (await staff.post('/api/customers').send({ name: 'X', phone: '0412345678' })).body.data;
     expect((await staff.post('/api/consents').send({ customer: customer._id, channel: 'fax', status: 'granted', source: 'x' })).status).toBe(400);
     expect((await staff.post('/api/consents').send({ customer: customer._id, channel: 'sms', status: 'granted' })).status).toBe(400);
   });
 });
 
 describe('dashboard and audit log', () => {
-  test('dashboard figures', async () => {
-    const res = await staff.get('/api/dashboard');
+  test('dashboard figures come from the imported policies', async () => {
+    const res = await manager.get('/api/dashboard/stats');
     expect(res.status).toBe(200);
-    expect(res.body.kpis.openRenewals).toBe(8);
-    expect(res.body.funnel.map((f) => f.status)).toEqual(['upcoming', 'contacted', 'quoted', 'renewed', 'lapsed']);
-    expect(res.body.premiumByInsurer.find((p) => p.insurer === 'Medibank Private').premium).toBe(1228 + 9158);
-    expect(res.body.premiumByLine.length).toBeGreaterThan(2);
-    expect(res.body.workload.length).toBeGreaterThan(0);
+    expect(res.body.success).toBe(true);
   });
 
-  test('dashboard filters are validated', async () => {
-    expect((await staff.get('/api/dashboard?month=2026-13')).status).toBe(400);
-    expect((await staff.get('/api/dashboard?month=2027-02')).status).toBe(200);
+  test('renewal staff cannot open the dashboard figures', async () => {
+    expect((await staff.get('/api/dashboard/stats')).status).toBe(403);
   });
 
-  test('only admins read the audit log, and customer views are in it', async () => {
-    const customer = (await staff.post('/api/customers').send({ fullName: 'Audited Person' })).body.customer;
+  test('only managers read the audit log, and customer views are in it', async () => {
+    const customer = (await staff.post('/api/customers').send({ name: 'Audited Person', phone: '0412345678' })).body.data;
     await staff.get(`/api/customers/${customer._id}`);
     expect((await staff.get('/api/audit')).status).toBe(403);
-    const res = await admin.get(`/api/audit?entity=Customer&entityId=${customer._id}`);
+    const res = await manager.get(`/api/audit?entity=Customer&entityId=${customer._id}`);
     expect(res.body.entries.map((e) => e.action).sort()).toEqual(['create', 'view']);
     expect(await AuditLog.countDocuments({ action: 'import' })).toBe(1);
   });

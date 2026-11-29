@@ -6,12 +6,9 @@ const { createApp } = require('../../src/app');
 const { seedReferenceData } = require('../../src/services/reference');
 const Customer = require('../../src/models/Customer');
 const Policy = require('../../src/models/Policy');
-const Renewal = require('../../src/models/Renewal');
-const Family = require('../../src/models/Family');
-const { startOfMonth, today } = require('../../src/utils/dates');
 
 const app = createApp();
-let admin;
+let manager;
 let staff;
 let workbook;
 
@@ -21,9 +18,9 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   await seedReferenceData();
-  await createUser({ role: 'staff', name: 'Cooper Nguyen', registerAliases: ['COOPER'] });
-  admin = await loginAgent(app, await createUser({ role: 'admin' }));
-  staff = await loginAgent(app, await createUser({ role: 'staff' }));
+  await createUser({ role: 'renewal_employee', name: 'Mohammed Ashraf Ali', registerAliases: ['COOPER', 'COOPRE'] });
+  manager = await loginAgent(app, await createUser({ role: 'manager' }));
+  staff = await loginAgent(app, await createUser({ role: 'renewal_employee' }));
 });
 afterEach(db.clear);
 afterAll(db.close);
@@ -32,7 +29,7 @@ const upload = (agent, url, buffer = workbook, name = 'register.xlsx') => agent.
 
 describe('import preview', () => {
   test('shows what would be imported without writing anything', async () => {
-    const res = await upload(admin, '/api/imports/preview');
+    const res = await upload(manager, '/api/imports/preview');
     expect(res.status).toBe(200);
     expect(res.body.summary).toMatchObject({ policies: 8, families: 5, rowsSkipped: 1 });
     expect(res.body.sample.length).toBeGreaterThan(0);
@@ -45,66 +42,87 @@ describe('import preview', () => {
   });
 
   test('only .xlsx files are accepted', async () => {
-    const res = await upload(admin, '/api/imports/preview', Buffer.from('a,b'), 'data.csv');
+    const res = await upload(manager, '/api/imports/preview', Buffer.from('a,b'), 'data.csv');
     expect(res.status).toBe(400);
   });
 
   test('a broken workbook gives a clear error', async () => {
-    const res = await upload(admin, '/api/imports/preview', Buffer.from('not a zip'), 'broken.xlsx');
+    const res = await upload(manager, '/api/imports/preview', Buffer.from('not a zip'), 'broken.xlsx');
     expect(res.status).toBe(400);
     expect(res.body.error).toMatch(/could not be read/);
   });
 
   test('no file attached', async () => {
-    expect((await admin.post('/api/imports/preview')).status).toBe(400);
+    expect((await manager.post('/api/imports/preview')).status).toBe(400);
   });
 });
 
 describe('import commit', () => {
-  test('creates families, customers, policies and next renewals', async () => {
-    const res = await upload(admin, '/api/imports');
+  test('creates customers by group and policies with an end date, insurer and owner', async () => {
+    const res = await upload(manager, '/api/imports');
     expect(res.status).toBe(201);
-    expect(await Family.countDocuments()).toBe(5);
+    expect(res.body.summary.created).toMatchObject({ policies: 8, updatedPolicies: 0, skippedNoMonth: 0 });
     expect(await Customer.countDocuments()).toBe(8);
     expect(await Policy.countDocuments()).toBe(8);
-    const renewals = await Renewal.find();
-    expect(renewals.length).toBe(8);
-    const floor = startOfMonth(today());
-    expect(renewals.every((r) => r.dueDate >= floor)).toBe(true);
 
     const ahmad = await Customer.findOne({ nameKey: 'AHMAD OLIVER ABOUD' });
-    const renewal = await Renewal.findOne({ customer: ahmad._id }).populate('assignedTo');
-    expect(renewal.assignedTo.name).toBe('Cooper Nguyen');
-    expect(renewal.premium).toBe(9158);
+    expect(ahmad.groupCode).toBe('AIL');
+    expect(ahmad.phone).toBe('0755508725');
+    const policy = await Policy.findOne({ customerId: ahmad._id }).populate('assignedTo');
+    expect(policy).toMatchObject({ type: 'health', company: 'Medibank Private', premium: 9158 });
+    expect(policy.assignedTo.name).toBe('Mohammed Ashraf Ali');
+    expect(policy.policyNumber).toMatch(/^PN-[0-9A-F]{8}$/);
+    expect(policy.flags).toContain('Renewal day estimated');
+    expect(policy.endDate.getUTCDate()).toBeLessThanOrEqual(28);
+    expect(policy.startDate.getUTCFullYear()).toBe(policy.endDate.getUTCFullYear() - 1);
+    expect(policy.renewalHistory[0].action).toBe('imported');
 
     const unknown = await Policy.findOne({ insurerRaw: 'ACME MUTUAL' });
     expect(unknown.insurerMatch).toBe('unmapped');
-    expect(unknown.insurer).toBeUndefined();
+    expect(unknown.company).toBe('Other');
   });
 
-  test('importing the same file twice does not duplicate anything', async () => {
-    await upload(admin, '/api/imports');
-    await upload(admin, '/api/imports');
+  test('rows without a group code get their own group', async () => {
+    await upload(manager, '/api/imports');
+    const biz = await Customer.findOne({ nameKey: 'KINGFISHER TILING & CO' });
+    expect(biz.groupCode).toMatch(/^NG-/);
+    expect(biz.isBusiness).toBe(true);
+  });
+
+  test('importing the same file twice does not duplicate anything and keeps renewal work', async () => {
+    await upload(manager, '/api/imports');
+    const p = await Policy.findOne({ insurerRaw: 'ACME MUTUAL' });
+    p.renewalStatus = 'called';
+    await p.save();
+    const again = await upload(manager, '/api/imports');
+    expect(again.body.summary.created).toMatchObject({ policies: 0, updatedPolicies: 8 });
     expect(await Customer.countDocuments()).toBe(8);
     expect(await Policy.countDocuments()).toBe(8);
-    expect(await Renewal.countDocuments()).toBe(8);
+    expect((await Policy.findById(p._id)).renewalStatus).toBe('called');
   });
 
   test('history and the error report CSV', async () => {
-    const done = await upload(admin, '/api/imports');
-    const list = await admin.get('/api/imports');
+    const done = await upload(manager, '/api/imports');
+    const list = await manager.get('/api/imports');
     expect(list.body.batches).toHaveLength(1);
-    const csv = await admin.get(`/api/imports/${done.body.batchId}/issues.csv`);
+    const csv = await manager.get(`/api/imports/${done.body.batchId}/issues.csv`);
     expect(csv.status).toBe(200);
     expect(csv.headers['content-type']).toMatch(/text\/csv/);
     expect(csv.text.split('\n')[0]).toBe('level,sheet,row,field,message');
     expect(csv.text).toMatch(/"error","Sheet1","9","Holder"/);
   });
 
-  test('customers imported from the register are searchable by phone in +61 form', async () => {
-    await upload(admin, '/api/imports');
-    const res = await staff.get('/api/customers?q=0870104914');
-    expect(res.body.customers.map((c) => c.fullName)).toContain('Mandeep Mason Thapa');
+  test('imported customers are searchable by any of their numbers', async () => {
+    await upload(manager, '/api/imports');
+    const res = await staff.get('/api/customers?search=0870101896');
+    expect(res.body.data.map((c) => c.name)).toContain('Mandeep Mason Thapa');
+  });
+
+  test('the policies imported show up on the renewals screen', async () => {
+    await upload(manager, '/api/imports');
+    const res = await staff.get('/api/policies?limit=100');
+    expect(res.status).toBe(200);
+    expect(res.body.data).toHaveLength(8);
   });
 });
 

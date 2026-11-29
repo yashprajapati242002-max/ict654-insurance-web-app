@@ -12,10 +12,10 @@ afterAll(db.close);
 
 describe('login', () => {
   test('correct password sets an httpOnly cookie and returns the user', async () => {
-    const user = await createUser({ role: 'staff', email: 'sam@test.local' });
+    const user = await createUser({ role: 'renewal_employee', email: 'sam@test.local' });
     const res = await request(app).post('/api/auth/login').send({ email: 'SAM@test.local', password: PASSWORD });
     expect(res.status).toBe(200);
-    expect(res.body.user).toMatchObject({ email: 'sam@test.local', role: 'staff' });
+    expect(res.body.user).toMatchObject({ email: 'sam@test.local', role: 'renewal_employee' });
     expect(res.body.user.passwordHash).toBeUndefined();
     const cookie = res.headers['set-cookie'][0];
     expect(cookie).toMatch(/pn_token=/);
@@ -57,7 +57,7 @@ describe('login', () => {
 
   test('deactivated users cannot log in', async () => {
     const user = await createUser({ email: 'old@test.local' });
-    user.active = false;
+    user.isActive = false;
     await user.save();
     const res = await request(app).post('/api/auth/login').send({ email: 'old@test.local', password: PASSWORD });
     expect(res.status).toBe(401);

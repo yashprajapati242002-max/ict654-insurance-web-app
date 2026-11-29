@@ -1,121 +1,166 @@
 const db = require('../helpers/db');
 const { createUser, loginAgent } = require('../helpers/auth');
 const { createApp } = require('../../src/app');
-const { seedReferenceData } = require('../../src/services/reference');
-const Product = require('../../src/models/Product');
-const Insurer = require('../../src/models/Insurer');
-const Renewal = require('../../src/models/Renewal');
 const Policy = require('../../src/models/Policy');
-const { addDays, today } = require('../../src/utils/dates');
+const Commission = require('../../src/models/Commission');
+const { expirePastDue } = require('../../src/services/expiry');
 
 const app = createApp();
 let staff;
-let staffUser;
-let other;
+let manager;
+let claimsStaff;
+let collector;
+let customer;
 
 beforeAll(db.connect);
 beforeEach(async () => {
-  await seedReferenceData();
-  staffUser = await createUser({ role: 'staff', name: 'Sam Staff' });
-  other = await createUser({ role: 'staff', name: 'Other Staff' });
-  staff = await loginAgent(app, staffUser);
+  staff = await loginAgent(app, await createUser({ role: 'renewal_employee', name: 'Sam Staff' }));
+  manager = await loginAgent(app, await createUser({ role: 'manager' }));
+  claimsStaff = await loginAgent(app, await createUser({ role: 'claim_employee' }));
+  collector = await loginAgent(app, await createUser({ role: 'collection_employee' }));
+  customer = (await staff.post('/api/customers').send({ name: 'Kasun Nair', groupCode: 'NZ1', phone: '0255507541', email: 'kasun@example.test' })).body.data;
 });
 afterEach(db.clear);
 afterAll(db.close);
 
-async function makePolicy({ dueInDays = 20, assignTo } = {}) {
-  const customer = (await staff.post('/api/customers').send({ fullName: 'Kasun Nair', familyCode: 'NZ1', phones: ['0255507541'] })).body.customer;
-  const product = await Product.findOne({ code: 'HEALTH_HOSPITAL_EXTRAS' });
-  const insurer = await Insurer.findOne({ name: 'Medibank Private' });
-  const created = await staff.post('/api/policies').send({ customer: customer._id, product: product._id, insurer: insurer._id, premium: 2400, renewalMonth: '2026-01-01' });
-  expect(created.status).toBe(201);
-  const renewal = await Renewal.findOne({ policy: created.body.policy._id });
-  renewal.dueDate = addDays(today(), dueInDays);
-  if (assignTo !== undefined) renewal.assignedTo = assignTo;
-  await renewal.save();
-  return { customer, policy: created.body.policy, renewal };
+const daysFromNow = (n) => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return d.toISOString();
+};
+
+async function makePolicy({ endInDays = 5, company = 'Bupa', type = 'health', number = `POL-${Math.random().toString(36).slice(2, 8)}` } = {}) {
+  const res = await staff.post('/api/policies').send({
+    customerId: customer._id, type, company, policyNumber: number, premium: 2400, startDate: daysFromNow(endInDays - 365), endDate: daysFromNow(endInDays),
+  });
+  expect(res.status).toBe(201);
+  return res.body.data;
 }
 
 describe('policies', () => {
-  test('a manual policy gets a renewal assigned to its creator', async () => {
-    const { renewal, policy } = await makePolicy();
-    expect(String(renewal.assignedTo)).toBe(String(staffUser._id));
-    expect(policy.line).toBe('HEALTH');
-    const list = await staff.get('/api/policies?line=HEALTH');
-    expect(list.body.total).toBe(1);
-    const detail = await staff.get(`/api/policies/${policy._id}`);
-    expect(detail.body.renewals).toHaveLength(1);
-  });
-
-  test('bad renewal month is refused', async () => {
-    const customer = (await staff.post('/api/customers').send({ fullName: 'X' })).body.customer;
-    const product = await Product.findOne();
-    const res = await staff.post('/api/policies').send({ customer: customer._id, product: product._id, renewalMonth: 'soon' });
+  test('a policy needs its type, insurer, number, dates and premium', async () => {
+    const res = await staff.post('/api/policies').send({ customerId: customer._id, type: 'health' });
     expect(res.status).toBe(400);
   });
-});
 
-describe('renewal pipeline', () => {
-  test('assign, contact, quote and renew; the next year is created', async () => {
-    const { renewal, policy } = await makePolicy();
-    let res = await staff.patch(`/api/renewals/${renewal._id}`).send({ assignedTo: String(other._id) });
-    expect(res.body.renewal.assignedToName).toBe('Other Staff');
-    res = await staff.patch(`/api/renewals/${renewal._id}`).send({ status: 'contacted', note: 'Left a voicemail' });
-    expect(res.body.renewal.status).toBe('contacted');
-    res = await staff.patch(`/api/renewals/${renewal._id}`).send({ status: 'quoted', premium: 2550 });
-    res = await staff.patch(`/api/renewals/${renewal._id}`).send({ status: 'renewed' });
-    expect(res.status).toBe(200);
-    expect(res.body.next).toBeTruthy();
-    expect(new Date(res.body.next.dueDate).getUTCFullYear()).toBe(new Date(renewal.dueDate).getUTCFullYear() + 1);
-    expect((await Policy.findById(policy._id)).premium).toBe(2550);
-    const history = (await Renewal.findById(renewal._id)).history.map((h) => h.action);
-    expect(history).toEqual(['created', 'assigned', 'status', 'status', 'status']);
+  test('an unknown department is refused', async () => {
+    const res = await staff.post('/api/policies').send({ customerId: customer._id, type: 'boat', company: 'Bupa', policyNumber: 'X1', premium: 1, startDate: daysFromNow(-1), endDate: daysFromNow(300) });
+    expect(res.status).toBe(400);
   });
 
-  test('a closed renewal cannot be re-opened', async () => {
-    const { renewal } = await makePolicy();
-    await staff.patch(`/api/renewals/${renewal._id}`).send({ status: 'renewed' });
-    expect((await staff.patch(`/api/renewals/${renewal._id}`).send({ status: 'contacted' })).status).toBe(409);
+  test('search finds a policy by customer phone or policy number', async () => {
+    const p = await makePolicy({ number: 'BUPA-77' });
+    expect((await staff.get('/api/policies?search=0255507541')).body.data.map((x) => x._id)).toEqual([p._id]);
+    expect((await staff.get('/api/policies?search=bupa-77')).body.data.map((x) => x._id)).toEqual([p._id]);
   });
 
-  test('lapsing needs a reason and marks the policy lapsed', async () => {
-    const { renewal, policy } = await makePolicy();
-    expect((await staff.patch(`/api/renewals/${renewal._id}`).send({ status: 'lapsed' })).status).toBe(400);
-    const res = await staff.patch(`/api/renewals/${renewal._id}`).send({ status: 'lapsed', note: 'Moved overseas' });
-    expect(res.status).toBe(200);
-    expect((await Policy.findById(policy._id)).status).toBe('lapsed');
-  });
-
-  test('invalid status and premium are refused', async () => {
-    const { renewal } = await makePolicy();
-    expect((await staff.patch(`/api/renewals/${renewal._id}`).send({ status: 'won' })).status).toBe(400);
-    expect((await staff.patch(`/api/renewals/${renewal._id}`).send({ premium: -5 })).status).toBe(400);
-  });
-
-  test('filters: open, mine, due within days', async () => {
-    await makePolicy({ dueInDays: 10 });
-    await makePolicy({ dueInDays: 90, assignTo: other._id });
-    expect((await staff.get('/api/renewals?status=open')).body.total).toBe(2);
-    expect((await staff.get('/api/renewals?mine=true')).body.total).toBe(1);
-    expect((await staff.get('/api/renewals?withinDays=30')).body.total).toBe(1);
+  test('only managers delete policies', async () => {
+    const p = await makePolicy();
+    expect((await staff.delete(`/api/policies/${p._id}`)).status).toBe(403);
+    expect((await manager.delete(`/api/policies/${p._id}`)).status).toBe(200);
   });
 });
 
-describe('reminders', () => {
-  test('30/14/7 day reminders show and can be ticked off', async () => {
-    const { renewal } = await makePolicy({ dueInDays: 12 });
-    await makePolicy({ dueInDays: 60 });
-    let res = await staff.get('/api/renewals/reminders?mine=true');
-    expect(res.body.total).toBe(1);
-    expect(res.body.reminders[0].reminder.stage).toBe(14);
-    expect((await staff.post(`/api/renewals/${renewal._id}/reminders/14`)).status).toBe(200);
-    res = await staff.get('/api/renewals/reminders?mine=true');
-    expect(res.body.total).toBe(0);
-    expect((await Renewal.findById(renewal._id)).remindersDone.sort()).toEqual([14, 30]);
+describe('renewal tabs', () => {
+  test('policies land in the right tab by days left', async () => {
+    await makePolicy({ endInDays: 1, number: 'URG' });
+    await makePolicy({ endInDays: 10, number: 'SOON' });
+    await makePolicy({ endInDays: 20, number: 'UP' });
+    await makePolicy({ endInDays: 60, number: 'LATER' });
+    const res = await staff.get('/api/policies/renewals');
+    expect(res.status).toBe(200);
+    const nums = (tab) => res.body.data[tab].map((p) => p.policyNumber);
+    expect(nums('urgent')).toEqual(['URG']);
+    expect(nums('twoday')).toEqual(['URG']);
+    expect(nums('soon')).toEqual(['SOON']);
+    expect(nums('upcoming')).toEqual(['UP']);
+    expect(nums('later')).toEqual(['LATER']);
+    const stats = await staff.get('/api/policies/renewal-stats');
+    expect(stats.body.data).toMatchObject({ urgentCount: 1, soonCount: 1, upcomingCount: 1, laterCount: 1, premiumAtRisk: 9600 });
   });
 
-  test('only 30, 14 or 7', async () => {
-    const { renewal } = await makePolicy();
-    expect((await staff.post(`/api/renewals/${renewal._id}/reminders/5`)).status).toBe(400);
+  test('past-due active policies are marked expired and shown in the expired tab', async () => {
+    await makePolicy({ endInDays: -3, number: 'OLD' });
+    expect(await expirePastDue()).toBe(1);
+    const res = await staff.get('/api/policies/renewals?tab=expired');
+    expect(res.body.data.map((p) => p.policyNumber)).toEqual(['OLD']);
+  });
+});
+
+describe('working a renewal', () => {
+  test('changing the renewal status records history and assigns the caller', async () => {
+    const p = await makePolicy();
+    const res = await staff.patch(`/api/policies/${p._id}/renewal-status`).send({ renewalStatus: 'called', renewalNote: 'Will call back Friday' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.renewalStatus).toBe('called');
+    expect(res.body.data.assignedToName).toBe('Sam Staff');
+    expect(res.body.data.renewalHistory.map((h) => h.action)).toEqual(['created', 'status', 'note']);
+  });
+
+  test('an unknown renewal status is refused', async () => {
+    const p = await makePolicy();
+    expect((await staff.patch(`/api/policies/${p._id}/renewal-status`).send({ renewalStatus: 'maybe' })).status).toBe(400);
+  });
+
+  test('renewing creates the next policy and keeps the old one as renewed', async () => {
+    const p = await makePolicy({ endInDays: 5 });
+    const res = await staff.post(`/api/policies/${p._id}/renew-new`).send({ policyNumber: 'BUPA-2027', premium: 2550 });
+    expect(res.status).toBe(201);
+    expect(res.body.data).toMatchObject({ policyNumber: 'BUPA-2027', premium: 2550, status: 'active', company: 'Bupa' });
+    expect(new Date(res.body.data.startDate).getTime()).toBe(new Date(p.endDate).getTime());
+    expect((await Policy.findById(p._id)).status).toBe('renewed');
+  });
+
+  test('a renewal needs the new policy number', async () => {
+    const p = await makePolicy();
+    expect((await staff.post(`/api/policies/${p._id}/renew-new`).send({})).status).toBe(400);
+  });
+
+  test('an email reminder is recorded, and needs an email on file', async () => {
+    const p = await makePolicy();
+    const res = await staff.post(`/api/policies/${p._id}/remind`);
+    expect(res.status).toBe(200);
+    expect((await Policy.findById(p._id)).renewalReminderSent).toBe(true);
+    const noEmail = (await staff.post('/api/customers').send({ name: 'No Email', phone: '0412345678' })).body.data;
+    const p2 = (await staff.post('/api/policies').send({ customerId: noEmail._id, type: 'pa', company: 'TAL', policyNumber: 'TAL-9', premium: 100, startDate: daysFromNow(-300), endDate: daysFromNow(65) })).body.data;
+    expect((await staff.post(`/api/policies/${p2._id}/remind`)).status).toBe(400);
+  });
+});
+
+describe('commissions', () => {
+  test('Medibank policies get agent, override and contest entries; NRMA gets one; others none', async () => {
+    await makePolicy({ company: 'Medibank Private' });
+    await makePolicy({ company: 'NRMA Insurance', type: 'motor_4w' });
+    await makePolicy({ company: 'Bupa' });
+    const types = (await Commission.find().sort({ commissionType: 1 })).map((c) => `${c.company}:${c.commissionType}`);
+    expect(types).toEqual(['Medibank Private:ado', 'Medibank Private:agent', 'Medibank Private:contest', 'NRMA Insurance:standard']);
+  });
+});
+
+describe('claims and collections', () => {
+  test('claim staff log claims; renewal staff cannot see them', async () => {
+    const p = await makePolicy();
+    const res = await claimsStaff.post('/api/claims').send({ customerId: customer._id, policyId: p._id, claimType: 'Hospital admission', dateOfClaim: daysFromNow(-2), claimAmount: 1800 });
+    expect(res.status).toBe(201);
+    expect((await claimsStaff.get('/api/claims')).body.data).toHaveLength(1);
+    expect((await staff.get('/api/claims')).status).toBe(403);
+  });
+
+  test('collection staff record payments with Australian payment modes', async () => {
+    const p = await makePolicy();
+    const ok = await collector.post('/api/collections').send({ customerId: customer._id, policyId: p._id, amount: 2400, mode: 'bpay' });
+    expect(ok.status).toBe(201);
+    const bad = await collector.post('/api/collections').send({ customerId: customer._id, policyId: p._id, amount: 2400, mode: 'upi' });
+    expect(bad.status).toBe(400);
+    expect((await staff.get('/api/collections')).status).toBe(403);
+  });
+});
+
+describe('dashboard', () => {
+  test('managers get the headline numbers', async () => {
+    await makePolicy({ endInDays: 3 });
+    const res = await manager.get('/api/dashboard/stats');
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
   });
 });

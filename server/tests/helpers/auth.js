@@ -3,7 +3,7 @@ const User = require('../../src/models/User');
 
 const PASSWORD = 'Testing!2026';
 
-async function createUser({ role = 'staff', email, name, registerAliases } = {}) {
+async function createUser({ role = 'renewal_employee', email, name, registerAliases } = {}) {
   const user = new User({ name: name || `${role} user`, email: email || `${role}-${Math.random().toString(36).slice(2, 7)}@test.local`, role, registerAliases });
   await user.setPassword(PASSWORD);
   await user.save();

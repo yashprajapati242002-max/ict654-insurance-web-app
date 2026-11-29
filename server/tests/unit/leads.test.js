@@ -29,39 +29,33 @@ describe('scoreLead', () => {
 });
 
 describe('lead rules', () => {
-  const fam = 'F1';
   const customers = [
-    { _id: 'c1', family: fam, fullName: 'Fatima Aboud', phones: phone },
-    { _id: 'c2', family: fam, fullName: 'Ahmad Aboud', phones: phone },
-    { _id: 'c3', family: 'F2', fullName: 'Mandeep Thapa', phones: [] },
-    { _id: 'c4', family: 'F3', fullName: 'Kingfisher Tiling & Co', isBusiness: true, phones: phone },
+    { _id: 'c1', groupCode: 'F1', name: 'Fatima Aboud', phones: phone },
+    { _id: 'c2', groupCode: 'F1', name: 'Ahmad Aboud', phones: phone },
+    { _id: 'c3', groupCode: 'F2', name: 'Mandeep Thapa', phones: [] },
+    { _id: 'c4', groupCode: 'F3', name: 'Kingfisher Tiling & Co', isBusiness: true, phones: phone },
   ];
   const policies = [
-    { _id: 'p1', customer: 'c1', line: 'HEALTH', status: 'active', premium: 2400, productName: 'Hospital & Extras' },
-    { _id: 'p2', customer: 'c3', line: 'MOTOR', status: 'active', premium: 600, productName: 'Car Comprehensive' },
-    { _id: 'p3', customer: 'c3', line: 'MOTOR', status: 'lapsed', premium: 400, productName: 'Motorcycle Comprehensive' },
-    { _id: 'p4', customer: 'c4', line: 'SME', status: 'active', premium: 9000 },
-  ];
-  const renewals = [
-    { _id: 'r1', policy: 'p1', customer: 'c1', status: 'upcoming', dueDate: addDays(now, 10) },
-    { _id: 'r2', policy: 'p2', customer: 'c3', status: 'upcoming', dueDate: addDays(now, 10), assignedTo: 'u1' },
-    { _id: 'r4', policy: 'p4', customer: 'c4', status: 'upcoming', dueDate: addDays(now, 100) },
+    { _id: 'p1', customerId: 'c1', type: 'health', status: 'active', premium: 2400, endDate: addDays(now, 10), renewalStatus: 'pending' },
+    { _id: 'p2', customerId: 'c3', type: 'motor_4w', status: 'active', premium: 600, endDate: addDays(now, 10), renewalStatus: 'pending', assignedTo: 'u1' },
+    { _id: 'p3', customerId: 'c3', type: 'motor_2w', status: 'expired', premium: 400, endDate: addDays(now, -30), renewalStatus: 'pending' },
+    { _id: 'p4', customerId: 'c4', type: 'other', status: 'active', premium: 9000, endDate: addDays(now, 100), renewalStatus: 'pending' },
   ];
 
-  const run = (consents = new Map()) => findCandidates({ customers, policies, renewals, consents, now });
+  const run = (consents = new Map()) => findCandidates({ customers, policies, consents, now });
   const rules = (list) => list.map((l) => `${l.rule}:${l.customer}${l.suggestedLine ? `:${l.suggestedLine}` : ''}`).sort();
 
   test('each rule fires where it should', () => {
     expect(rules(run())).toEqual([
-      'CROSS_SELL_GAP:c1:MOTOR',
-      'CROSS_SELL_GAP:c3:HEALTH',
-      'FAMILY_UPSELL:c2:HEALTH',
+      'CROSS_SELL_GAP:c1:motor_4w',
+      'CROSS_SELL_GAP:c3:health',
+      'FAMILY_UPSELL:c2:health',
       'LAPSED:c3',
       'RENEWAL_DUE:c1',
     ]);
   });
 
-  test('assigned or far-off renewals are not renewal leads; businesses get no family leads', () => {
+  test('assigned or far-off policies are not renewal leads; businesses get no family leads', () => {
     const list = run();
     expect(list.find((l) => l.rule === 'RENEWAL_DUE' && l.customer === 'c3')).toBeUndefined();
     expect(list.find((l) => l.customer === 'c4')).toBeUndefined();
