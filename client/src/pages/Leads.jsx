@@ -82,7 +82,7 @@ export default function Leads() {
                     <td><Link className="font-medium text-brand-700 hover:underline" to={`/customers/${l.customer?._id}`}>{l.customer?.fullName}</Link><p className="text-xs text-slate-500">{l.family?.code}{phone ? ` · ${formatPhone(phone.e164)}` : ' · no valid phone'}</p></td>
                     <td><p>{l.title}</p><p className="text-xs text-slate-500">{RULE_LABELS[l.rule]}: {l.reasons.join('; ')}</p></td>
                     <td>{!l.requiresConsent ? <Badge colour="slate">Service call</Badge> : hasConsent(l.consent) ? <Badge colour="green">Consent given</Badge> : <Badge colour="amber">Ask first</Badge>}</td>
-                    <td>{l.assignedTo?.name || <span className="text-slate-400">Unassigned</span>}</td>
+                    <td>{l.assignedTo?.name || <span className="text-slate-500">Unassigned</span>}</td>
                     <td><Badge colour={l.status === 'won' ? 'green' : l.status === 'lost' ? 'red' : 'slate'}>{l.status}</Badge>{l.outcome?.result && <p className="text-xs text-slate-500">{OUTCOME_LABELS[l.outcome.result] || l.outcome.result}</p>}</td>
                     <td className="text-right"><button type="button" className="btn-secondary" onClick={() => setWorking(l)}>Work lead</button></td>
                   </tr>

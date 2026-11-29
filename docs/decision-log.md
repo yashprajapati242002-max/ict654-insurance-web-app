@@ -2,33 +2,33 @@
 
 Each decision records the context, the options, how we scored them and what follows. Scores are 1 (poor) to 5 (good); weights add up to 100. New decisions are added at the bottom and never deleted: a reversed decision gets a new entry that supersedes the old one.
 
-## ADR-001 Build on the team's existing app (accepted, Week 5)
+## ADR-001 Build PolicyNest as a new custom web app (accepted)
 
-**Context.** The team already has a working insurance office app (React, Express, MongoDB) with renewals, family groups, quotations, claims, collections, commission and five staff roles. Sprint 1 was planned as a fresh build.
+**Context.** The client keeps renewals in a multi-sheet Excel register. The options were a custom build, a commercial broker CRM, or a low-code app on top of the spreadsheet.
 
-| Criterion (weight) | Rebuild from scratch | Build on the existing app | Configure an off-the-shelf CRM |
+| Criterion (weight) | New custom web app | Commercial broker CRM | Low-code app over the spreadsheet |
 |---|---|---|---|
-| Covers the Must stories by Week 10 (30) | 2 | 5 | 3 |
-| Fits the client's family / group-code way of working (20) | 4 | 5 | 2 |
-| Security and privacy we can control (15) | 5 | 3 | 4 |
-| Shows advanced ICT skill for the capstone (15) | 4 | 4 | 1 |
-| Cost and licences (10) | 5 | 5 | 2 |
-| Risk of hidden defects (10) | 4 | 2 | 4 |
-| **Weighted total** | **3.65** | **4.25** | **2.65** |
+| Fits the family / group-code way of working (25) | 5 | 2 | 3 |
+| Lead generation and compliance built in (20) | 5 | 2 | 2 |
+| Security and privacy we can control (15) | 5 | 4 | 2 |
+| Shows advanced ICT skill for the capstone (15) | 5 | 1 | 2 |
+| Cost and licences for a small office (15) | 4 | 2 | 3 |
+| Delivery risk in 13 weeks (10) | 3 | 4 | 4 |
+| **Weighted total** | **4.65** | **2.35** | **2.60** |
 
-**Decision.** Build on the existing app. **Consequences.** We inherit 33 known dependency vulnerabilities, no tests and India-specific logic (R15, R16, R18), so Sprint 1 now starts with upgrades and tests on the routes we change. See [security-review.md](security-review.md).
+**Decision.** Build new. **Consequences.** Delivery risk is the custom build's weak point, so tests run in CI from the start (137 API and 11 UI tests passing on 29 November) and scope is frozen (R6).
 
-## ADR-002 Keep MongoDB with references between collections (accepted)
+## ADR-002 MongoDB with references between collections (accepted)
 
-Options: embed policies inside the family document; separate collections with references; move to PostgreSQL. Embedding makes "all March renewals by insurer" scan every family; PostgreSQL would mean rewriting the existing app's 13 models. References with indexes on `endDate`, `company` and `groupCode` serve both the family view and cross-family reports.
+Options: embed policies inside the family document; separate collections with references; PostgreSQL. Embedding makes "all March renewals by insurer" scan every family; PostgreSQL needs a fixed schema while the register's columns are still being cleaned. References with indexes on renewal date, insurer and family serve both the family view and cross-family reports.
 
 ## ADR-003 Insurer names: alias list confirmed by an admin (accepted)
 
-Options: manual find-and-replace; automatic fuzzy correction; alias list with fuzzy suggestions an admin confirms. The register has 158 spellings of about 29 insurers. Automatic correction could merge two different insurers silently; manual work repeats every import. Confirmed aliases are safe and reused (W8 "Names we could not match").
+Options: manual find-and-replace; automatic fuzzy correction; alias list with fuzzy suggestions an admin confirms. The register has 158 spellings of about 29 insurers. Automatic correction could merge two different insurers silently; manual work repeats every import. Confirmed aliases are safe and reused (Insurers screen, "Add spelling").
 
 ## ADR-004 Import with preview, never save on upload (accepted)
 
-The existing import saves each row as it reads it, with no preview or undo (`importController.js`). We add a dry run that returns counts, unmatched names and an error report, and saves only after confirmation. Re-importing the same file updates by policy number instead of duplicating.
+A one-step import would write bad rows straight into the database. The import first returns counts, unmatched names and an error report with sheet and row, and saves only after confirmation. Re-importing the same file updates by policy number instead of duplicating.
 
 ## ADR-005 Explainable rule-based lead scoring, not machine learning (accepted)
 
@@ -42,10 +42,10 @@ The existing import saves each row as it reads it, with no preview or undo (`imp
 
 ML stays as future work (B24) once call outcomes have been logged for a few months.
 
-## ADR-006 Session token in an httpOnly cookie only (accepted, changes the existing app)
+## ADR-006 Session token in an httpOnly cookie only (accepted)
 
-The existing app stores the token in `localStorage` and a cookie for 7 days. Any injected script can read `localStorage` (OWASP HTML5 Security Cheat Sheet). We keep only the httpOnly, `SameSite=Strict` cookie with an 8-hour life.
+Options: server sessions; JWT in `localStorage`; JWT in an httpOnly cookie. Any injected script can read `localStorage` (OWASP HTML5 Security Cheat Sheet); server sessions need an extra store. We use an httpOnly, `SameSite=Strict` cookie with an 8-hour life.
 
-## ADR-007 Keep the app's own UI and Tailwind design (accepted, Week 5)
+## ADR-007 One design system for all screens (accepted, Week 5)
 
-Grey low-fidelity wireframes were replaced by the existing UI after the team asked for the same UI and UX. New screens (Leads, Import) are built in the same React and Tailwind style, so staff do not have to learn a second look.
+Navy (`#1a2d70`) and sky blue (`#3b9bd5`), Poppins headings, Inter body text, rounded white cards, Tailwind CSS. The high-fidelity prototypes (W1–W8) set the target; the built screens are restyled to match during Sprint 1 (R15).

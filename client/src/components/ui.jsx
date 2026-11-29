@@ -85,7 +85,7 @@ export function Modal({ title, onClose, children }) {
       <div className="card max-h-[90vh] w-full max-w-lg overflow-y-auto p-6">
         <div className="mb-4 flex items-start justify-between">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <button type="button" className="text-slate-400 hover:text-slate-700" onClick={onClose} aria-label="Close">✕</button>
+          <button type="button" className="text-slate-500 hover:text-slate-700" onClick={onClose} aria-label="Close">✕</button>
         </div>
         {children}
       </div>

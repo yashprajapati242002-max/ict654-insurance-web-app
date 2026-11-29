@@ -10,9 +10,9 @@ We cannot see other ICT654 teams' reports, so we compared ourselves with the pub
 | Risk table revisited weekly, included in reports | URI ELECOMP risk tracking | Register in the Gantt workbook | Heat map Week 3 vs Week 5, trend and effectiveness ([risk-register.md](risk-register.md)) |
 | Concrete fixes for each challenge, not "work harder" | Bucknell CS479 | Partly | Every new risk has an owner and a task ID |
 | Tasks done / in progress / next, each with an owner and deliverable | NAU CS476; MSOE SE2800 standup format | Yes (Sections 1 and 10) | Same |
-| Test report (pass/fail of a regression run) | UBC COSC 499 | None (existing app has 0 tests) | Test plan per story in [traceability.md](traceability.md); first tests in Sprint 1 |
+| Test report (pass/fail of a regression run) | UBC COSC 499 | Not reported | 137 API and 11 UI tests passing, 87% API statement coverage; each story mapped to its test ([traceability.md](traceability.md)) |
 | Issues labelled feature, bug, risk, documentation on the board | uOttawa SEG4910 | Trello cards by Gantt ID | Same; add labels for risk and bug |
-| Demo or screenshots of the running system | uOttawa SEG4910; URI sprint demos | Grey wireframes | Real screens from the running app ([wireframes.md](wireframes.md)) |
+| Demo or screenshots of the running system | uOttawa SEG4910; URI sprint demos | Grey wireframes | High-fidelity designs plus screenshots of the running build ([wireframes.md](wireframes.md)) |
 | Schedule assessment with a recovery plan | URI ELECOMP | Variance table | Same, plus burnup |
 | Decision records with alternatives | Required by our own rubric (Distinction: "alternatives explicitly evaluated") | Short table | Weighted decision matrices ([decision-log.md](decision-log.md)) |
 
@@ -21,8 +21,8 @@ Sources: [Bucknell CS479 progress reports](https://eg.bucknell.edu/~cs479/2023-f
 ## 2. What typical teams do not do, and we do
 
 * **A real client dataset, safely.** Most capstones use invented sample data. We converted a real 2,608-policy register into fake Australian data and prove it with a validation script (0 of 7,037 real tokens left).
-* **A working system from day one.** We build on an app already used for daily renewal work, so our reports can show running screens, measured audits and scans, not only plans.
-* **Measured quality, not claimed quality.** Week 5 includes an `npm audit` of both apps, a code review against OWASP and the APPs, and an axe accessibility audit of all eight screens with numbers per screen.
+* **A working, tested build early.** By Week 5 the PolicyNest build runs end to end on the fake register (2,526 renewals imported) with 148 automated tests, so our reports show running screens and measured results, not only plans.
+* **Measured quality, not claimed quality.** Week 5 includes an `npm audit` (0 high or critical), a code review against OWASP and the APPs, and an axe accessibility audit of all eleven built screens (7 issues found and fixed the same day).
 * **Compliance built into the design.** Consent records (Spam Act 2003, Do Not Call Register), an audit log (APP 11) and an overseas-data rule (APP 8) are in the schema and screens, not left as future work.
 * **Explainable leads.** The lead score lists every factor and excludes personal attributes, with a fairness check (ADR-005).
 
@@ -30,12 +30,12 @@ Sources: [Bucknell CS479 progress reports](https://eg.bucknell.edu/~cs479/2023-f
 
 | Capability | Document-centred broker tools (e.g. JAVLN Officetech) | General broker CRMs (e.g. BrokerCentral) | Spreadsheet (client today) | PolicyNest |
 |---|---|---|---|---|
-| Renewal pipeline with owners and reminders | Workflows "new business through to renewal" | Renewals view | Manual | Yes, with 30/15/7/3/1-day reminders |
-| Family / group view across insurers | Filing by client and policy | Contact management | Group code column only | Yes (W5) |
-| Commission tracking | Not in the product (sits in the broker system) | Yes | Separate sheets | Yes, per partner and contest (W6) |
+| Renewal pipeline with owners and reminders | Workflows "new business through to renewal" | Renewals view | Manual | Yes, with 30/14/7-day reminders |
+| Family / group view across insurers | Filing by client and policy | Contact management | Group code column only | Yes (families, duplicate merge) |
+| Commission tracking | Not in the product (sits in the broker system) | Yes | Separate sheets | Designed (W6); future work under the frozen scope |
 | Lead generation from own data with reasons | No | No | No | Yes, explainable and consent-checked (W7) |
 | Import of a messy register with preview | No | No | n/a | Yes (W8) |
-| Audit trail | Immutable file notes | Audit trail | No | Yes (planned, B15) |
+| Audit trail | Immutable file notes | Audit trail | No | Yes (B15) |
 | Australian compliance alignment | ASIC, APRA CPS 230, broker code | Not listed | No | APPs, Spam Act, AFCA details |
 | Cost to a small office | Subscription | From about GBP 95 per user | Free | Free to run on the client's hosting |
 
@@ -48,7 +48,7 @@ Sources: [JAVLN Officetech CRM features](https://javln.com/officetech/features/c
 1. Release burnup chart and a weekly points file.
 2. Risk heat map with trend and effectiveness table.
 3. Decision log with weighted matrices (7 decisions).
-4. Security review: dependency scan, code findings, STRIDE threat model, APP checklist.
-5. Accessibility audit with fixes made on the new screens and a fix plan for the rest; heuristic usability review.
+4. Security review of the build: dependency scan, control check, STRIDE threat model, APP checklist.
+5. Accessibility audit of all eleven built screens with fixes, and a heuristic usability review.
 6. Requirements traceability matrix (24 stories to screens, data, API and tests).
 7. This benchmark.

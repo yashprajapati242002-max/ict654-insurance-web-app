@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" font-family="Inter, Segoe UI, Arial, sans-serif"><rect width="100%" height="100%" fill="#fff"/>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
-<text x="40" y="44" font-size="24" font-weight="700" fill="#1a2d70">PolicyNest user flows</text><text x="40" y="68" font-size="13" fill="#334155">The two daily staff journeys. Rounded = screen (W numbers match the screens), diamond = decision or rule, orange = capstone addition. Gantt 2.4</text>
+<text x="40" y="44" font-size="24" font-weight="700" fill="#1a2d70">PolicyNest user flows</text><text x="40" y="68" font-size="13" fill="#334155">The two daily staff journeys. Rounded = screen (W numbers match the screens), diamond = decision or rule, orange = new compliance or lead step. Gantt 2.4</text>
 <text x="40" y="112" font-size="17" font-weight="700" fill="#0f172a">A. Work a renewal (renewal employee)</text>
 <rect x="40" y="140" width="150" height="60" rx="12" fill="#eef2ff" stroke="#1a2d70" stroke-width="1.5"/>
 <text x="115.0" y="166" font-size="14" font-weight="600" text-anchor="middle" fill="#0f172a">Log in</text><text x="115.0" y="185" font-size="11.5" text-anchor="middle" fill="#475569">W1 → My Desk</text>

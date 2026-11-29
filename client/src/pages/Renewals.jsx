@@ -105,7 +105,7 @@ export default function Renewals() {
                     <td>{r.policy?.product?.name || r.policy?.productRaw}{r.policy?.vehicle ? <span className="block text-xs text-slate-500">{r.policy.vehicle}</span> : null}</td>
                     <td>{r.policy?.insurer?.name || <span className="text-amber-700">{r.policy?.insurerRaw || '—'}</span>}</td>
                     <td className="whitespace-nowrap">{formatAUD(r.premium)}</td>
-                    <td>{r.assignedTo?.name || r.assignedToName || <span className="text-slate-400">Unassigned</span>}</td>
+                    <td>{r.assignedTo?.name || r.assignedToName || <span className="text-slate-500">Unassigned</span>}</td>
                     <td><Badge colour={STATUS_COLOURS[r.status]}>{STATUS_LABELS[r.status]}</Badge>{r.flags?.map((f) => <span key={f} className="ml-1"><Badge colour="amber">{f}</Badge></span>)}</td>
                     <td className="text-right"><button type="button" className="btn-secondary" onClick={() => setEditing(r)}>Update</button></td>
                   </tr>

@@ -1,54 +1,67 @@
-# PolicyNest architecture (Gantt 2.3)
+# PolicyNest architecture and database schema (Gantt 2.3)
+
+## System overview
 
 ![PolicyNest system architecture](design/architecture.png)
 
-PolicyNest is built on the team's existing insurance office app (React + Express + MongoDB), which already runs renewals, family groups, claims, collections, commission and a public website. The capstone adapts it to an Australian intermediary and adds what the client problem needs: a safe import of the messy Excel register, explainable leads, consent and an audit trail.
+Full field-level schema: [database-schema.md](database-schema.md) and the [ER diagram](design/er-diagram.png). Screens and flows: [wireframes.md](wireframes.md).
 
-Field-level schema: [database-schema.md](database-schema.md). Screens and flows: [wireframes.md](wireframes.md).
+Text version of the diagram:
 
-## Tiers
+```
+ Browser (React + Vite + Tailwind)          Node.js API (Express)                    MongoDB
+ ┌───────────────────────────────┐  HTTPS  ┌──────────────────────────────────┐    ┌───────────────┐
+ │ Login · Dashboard · Renewals  │ ──────► │ Helmet · CORS · rate limit        │    │ users         │
+ │ Leads · Customers · Policies  │ cookie  │ JWT auth (httpOnly cookie)        │ ─► │ families      │
+ │ Insurers · Import · Audit log │ ◄────── │ Role checks (admin / staff)       │    │ customers     │
+ └───────────────────────────────┘  JSON   │ Routes → services → Mongoose      │    │ insurers      │
+                                           │ Services: matching, importer,     │    │ products      │
+                                           │ duplicates, reminders, lead       │    │ policies      │
+                                           │ engine, scoring, dashboard        │    │ renewals      │
+                                           │ Audit log on every view/change    │    │ leads         │
+                                           └──────────────────────────────────┘    │ consents      │
+                                                                                   │ auditlogs     │
+                                                                                   │ importbatches │
+                                                                                   └───────────────┘
+```
 
-| Tier | Technology | Contents |
+* **client/** is a single-page React app. It talks only to `/api` and never stores the token in JavaScript: the server sets an `httpOnly`, `SameSite=Strict` cookie.
+* **server/** is an Express 5 API. Routes stay thin; the rules live in `src/services` and `src/utils` so they can be unit tested without a database.
+* **MongoDB** (Atlas for staging, local or in-memory for development and tests) through Mongoose models in `server/src/models`.
+
+## Collections
+
+| Collection | Purpose | Key fields |
 |---|---|---|
-| Frontend (`frontend/`) | React 18, Vite, Tailwind CSS, React Router, Recharts, react-hot-toast | Public website (Home, Products, About, Contact) and the staff portal under `/admin` |
-| Backend (`backend/src`) | Node.js, Express, Mongoose 8, multer, xlsx, node-cron, Nodemailer | REST API under `/api`: routes → controllers, middleware, background jobs |
-| Database | MongoDB (local for development, Atlas Sydney for staging) | 13 existing collections and 5 new ones |
-| External | SMTP email, Cloudinary file storage, AI document reading, telephony | Keys only in `.env`; switched off in the capstone unless a test key is set |
+| `users` | Staff logins | `email` (unique), `passwordHash` (bcrypt, 12 rounds), `role` (`admin`/`staff`), `active`, `registerAliases` (names used in the old GIVEN TO column), `failedLogins`, `lockUntil` |
+| `families` | Family / group (register GROUP CODE) | `code` (unique), `name`, `notes` |
+| `customers` | Policy holders (people or businesses) | `family`, `title`, `fullName`, `nameKey` (cleaned for matching), `isBusiness`, `phones[]` (`raw`, `e164`, `valid`, `type`, `note`), `referrerCode`, `agency`, `flags[]`, `mergedInto` |
+| `insurers` | Australian insurers | `name` (brand), `legalName`, `lines[]` (`HEALTH`, `MOTOR`, `LIFE_PA`, `SME`, `HOME`), `aliases[]` (spellings seen in the register) |
+| `products` | Product catalogue | `code`, `name`, `line`, `aliases[]` |
+| `policies` | One cover held by one customer | `customer`, `family`, `product`, `productRaw`, `tier`, `insurer`, `insurerRaw`, `insurerMatch`, `vehicle`, `premium` (AUD), `lastRenewalMonth`, `status`, `remarks`, `flags[]`, `source` (sheet/row/batch) |
+| `renewals` | The next renewal of a policy and its pipeline | `policy`, `customer`, `family`, `dueDate`, `status` (`upcoming` → `contacted` → `quoted` → `renewed` / `lapsed`), `assignedTo`, `premium`, `history[]`, `remindersDone[]` |
+| `leads` | Sales opportunities found in our own data | `customer`, `family`, `rule`, `ruleKey`, `title`, `reasons[]`, `score`, `scoreBreakdown[]`, `status`, `assignedTo`, `outcome`, `requiresConsent` |
+| `consents` | Marketing consent (Spam Act 2003) | `customer`, `channel` (`phone`/`sms`/`email`), `status` (`granted`/`withdrawn`), `source`, `recordedBy`, `at` |
+| `auditlogs` | Who viewed or changed what | `at`, `user`, `action`, `entity`, `entityId`, `summary`, `ip` |
+| `importbatches` | One Excel import | `fileName`, `uploadedBy`, `summary`, `issues[]` (sheet, row, field, message) |
 
-## Staff roles
+Relationships: a **family** has many **customers**; a **customer** has many **policies**; each **policy** has one open **renewal** at a time; **leads** and **consents** belong to a customer.
 
-| Role | Start page | Can use |
+## Data-quality rules (Gantt 2.5)
+
+| Problem in the register | Rule in PolicyNest | Code |
 |---|---|---|
-| `owner` | Dashboard | everything, including Staff and Audit log |
-| `manager` | Dashboard | everything except Staff accounts |
-| `renewal_employee` | My Desk | My Desk, Renewals |
-| `collection_employee` | Renewals list | Groups, Customers, Documents, Collections |
-| `claim_employee` | Renewals list | Customers, Documents, Claims |
+| ~160 spellings of ~29 insurers | Strip legal words (LIMITED, PTY, INSURANCE…), keep the brand after "T/A", then exact alias match or Jaro-Winkler ≥ 0.9. Unknown names are flagged `unmapped`, never dropped. Admins add aliases. | `services/matching.js` |
+| ~90 product labels with typos | Correct each word to the closest vocabulary word, then match product rules (e.g. HOSPITAL + EXTRAS). Tier words (GOLD, FAMILY…) kept as `tier`. | `services/matching.js`, `data/products.js` |
+| Two or three numbers per phone cell, spaces, scientific notation, 9 digits | Split, clean, add the missing leading 0, validate with libphonenumber (AU), store each as E.164 (`+61…`). Invalid numbers are kept and flagged. | `utils/phone.js` |
+| Dates as real dates and as text, month names | Day-first parsing (`dd/mm/yyyy`), Excel serials, month names with the year taken from the row. Stored as UTC midnight of the Australian calendar day. | `utils/dates.js` |
+| Values in the wrong column, "DOUBLE ENTRY", "OLD ENTRY" | Row flags in the import error report; remarks kept on the policy. | `services/importer.js` |
+| Near-duplicate customers in a family | Jaro-Winkler on cleaned names inside the same family, shown to staff to merge (never merged automatically). | `services/duplicates.js` |
 
-Access is enforced twice: `ProtectedRoute(roles)` hides screens in the frontend, and `protect` + `authorize(...roles)` checks every API route.
+## Security baseline (Gantt 2.7)
 
-## API areas
-
-`auth` · `staff` · `customers` (incl. cross-sell) · `groups` (family groups and their documents) · `policies` (incl. Excel import, renewal pipeline and stats, renew, documents) · `policies/:id/quotations` · `claims` · `collections` · `commissions` · `contests` · `reminders` · `escalations` · `daily-logs` · `dashboard` · `contact` (public enquiry form) · `extract` (read a policy PDF) · `calls` (click-to-call).
-
-Capstone additions: `leads`, `consents`, `insurers`, `imports` (preview and error report) and `audit`.
-
-## Background jobs
-
-A daily `node-cron` job checks active policies ending in the next 30 days, emails customers at 30, 15, 7, 3 and 1 days, and sends renewal staff a 2-day alert. Flags on the policy (`renewalReminderSent`, `twoDayAlertSent`) stop duplicate emails.
-
-## Changes for the capstone
-
-| Area | Current app | PolicyNest |
-|---|---|---|
-| Market | Indian insurers fixed in code, ₹, UPI, +91 numbers, April financial year | `insurers` collection of Australian brands with spelling aliases, AUD, card/BPAY/transfer, +61 numbers, July financial year |
-| Product lines | health, motor_2w, motor_4w, gcv, pa, life, term | health, car, motorcycle, commercial vehicle, PA, life, home, SME |
-| Excel import | one button on Renewals, saves straight away | preview first, header-based columns, insurer/product matching, +61 phone and AU date cleaning, row-level error report, safe re-import |
-| Cross-Sell | four fixed lists | stored leads with owner, status, outcome and an explained 0–100 score; renewals with no owner and website enquiries become leads |
-| Privacy | none | consent per channel before marketing (Spam Act 2003, DNCR); audit log of who viewed or changed a customer (APP 11) |
-| Security | JWT, bcrypt, helmet | plus login lockout, rate limits, shorter token life, secrets only in `.env`, CI that blocks spreadsheets and `.env` files |
-| Data | real register | only the fake Australian dataset (`ALL_DEPT_FAKE_AU.xlsx`) |
-
-## Deployment
-
-Staging uses free tiers and fake data only: Vercel for the frontend, Render for the API, MongoDB Atlas in the Sydney region. See [deployment.md](deployment.md).
+* Secrets only in `.env` (see `server/.env.example`); spreadsheets and `.env` blocked by `.gitignore` and checked in CI.
+* Helmet security headers, CORS limited to the client origin, rate limits on the API and a tighter one on login.
+* Passwords hashed with bcrypt; at least 10 characters with a letter and a number; account locked for 15 minutes after 5 failed logins.
+* JWT in an `httpOnly`, `SameSite=Strict` cookie (8 hour expiry); deactivated users lose access on their next request.
+* Every view and change of customer data is written to the audit log.

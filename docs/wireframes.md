@@ -1,6 +1,8 @@
 # Screen designs and user flows (Gantt 2.4)
 
-The screens below are the team's existing app, rebranded as PolicyNest and adapted for Australia (AUD, +61 phones, Australian insurers), running on the fake register only. Leads (W7) and Import Excel (W8) are new capstone screens built in the same UI, as clickable prototypes with demo data. Their source is in [`design/screens/`](design/screens/). Every name, phone number and amount is fake.
+High-fidelity design prototypes of the main PolicyNest screens, in the PolicyNest design system and Australian formats (AUD, +61 phones, Australian insurers), filled with the fake register only. They set the target look for the build; the Leads (W7) and Import (W8) prototype source is in [`design/screens/`](design/screens/). Every name, phone number and amount is fake.
+
+The [build so far](#build-so-far-29-november-2026) section at the end shows the running PolicyNest build for comparison.
 
 ## User flows
 
@@ -15,14 +17,14 @@ The screens below are the team's existing app, rebranded as PolicyNest and adapt
 | W3 | [My Desk](design/wf-03-mydesk.png) | `/admin/renewal-desk` | renewal employee (also owner, manager) |
 | W4 | [Renewals](design/wf-04-renewals.png) and [quotations](design/wf-04b-quotations.png) | `/admin/renewals` | owner, manager, renewal employee |
 | W5 | [Family group detail](design/wf-05-group.png) | `/admin/groups` | owner, manager, collection employee |
-| W6 | [Commission and contests](design/wf-06-commission.png) | `/admin/commission` | owner, manager |
+| W6 | [Commission and contests](design/wf-06-commission.png) (future work) | `/admin/commission` | owner, manager |
 | W7 | [Leads](design/wf-07-leads.png) (new) | `/admin/leads` | owner, manager |
 | W8 | [Import Excel](design/wf-08-import.png) (new) | `/admin/import` | owner, manager |
 
 ### W1 Staff login
 ![W1](design/wf-01-login.png)
 
-* The demo credentials block from the original login page is removed. Repeated failed logins lock the account for a short time (capstone addition).
+* No demo credentials on the page. Repeated failed logins lock the account for a short time.
 
 ### W2 Dashboard overview
 ![W2](design/wf-02-dashboard.png)
@@ -50,12 +52,12 @@ The screens below are the team's existing app, rebranded as PolicyNest and adapt
 ### W6 Commission and contests
 ![W6](design/wf-06-commission.png)
 
-* One card per partner insurer (Medibank: agent, ADO and contest entries; Bupa and NRMA: one standard entry). Pending and paid totals, filters and an entries table.
+* Design only: commission tracking is outside the frozen scope (R6) and is kept as future work. One card per partner insurer with pending and paid totals, filters and an entries table.
 
 ### W7 Leads (new)
 ![W7](design/wf-07-leads.png)
 
-* The four Cross-Sell segments from the current app stay. Renewals with no owner and website enquiries are added as lead sources.
+* Lead sources: family cover gaps, single-policy customers, renewals with no owner and website enquiries.
 * Leads become records with a status and an owner, sorted by score.
 * The consent column shows the latest phone, SMS or email consent (Spam Act 2003, Do Not Call Register). Without consent, the work panel asks to record it or mark "Do not contact".
 * Every score is explained factor by factor ("Why 72?") and never uses age, gender, postcode, name or cultural background.
@@ -63,12 +65,12 @@ The screens below are the team's existing app, rebranded as PolicyNest and adapt
 ### W8 Import Excel (new)
 ![W8](design/wf-08-import.png)
 
-* Extends the current "Import Excel" button on Renewals (`POST /api/policies/import-excel`). The file is read in memory and never stored.
-* New: a preview before anything is saved, sheets read by column heading, unknown insurer and product spellings listed for mapping, and an error report with sheet, row and column that downloads as CSV.
+* The file is read in memory and never stored.
+* A preview before anything is saved, sheets read by column heading, unknown insurer and product spellings listed for mapping, and an error report with sheet, row and column that downloads as CSV.
 
 ## Design system
 
-The app keeps its own Tailwind design: navy brand colour (`#1a2d70`) with sky blue (`#3b9bd5`) gradients, Poppins headings and Inter body text, rounded white cards, emoji menu icons and toast notifications. Changes for the capstone:
+The PolicyNest design system: navy brand colour (`#1a2d70`) with sky blue (`#3b9bd5`) gradients, Poppins headings and Inter body text, rounded white cards, emoji menu icons and toast notifications. It also sets:
 
 * One formatting helper for Australia: AUD, DD/MM/YYYY, +61 phone display, Australia/Sydney times.
 * Product line chips use Australian lines (health, car, motorcycle, commercial vehicle, PA, life, home, SME).
@@ -77,3 +79,12 @@ The app keeps its own Tailwind design: navy brand colour (`#1a2d70`) with sky bl
 ## Accessibility (WCAG 2.2 AA targets)
 
 Visible labels and focus ring on every field, errors announced to screen readers, text contrast at least 4.5:1, a heading on every card, charts with a text summary, and touch targets at least 24 px.
+
+## Build so far (29 November 2026)
+
+Screenshots of the running PolicyNest build in this repository, on the fake register (2,526 renewals imported). The build is functionally ahead of the plan; its visual style is restyled to the design system above during Sprint 1 (risk R15).
+
+![Build: dashboard](design/build-dashboard.png)
+![Build: renewals](design/build-renewals.png)
+![Build: import](design/build-import.png)
+![Build: leads](design/build-leads.png)

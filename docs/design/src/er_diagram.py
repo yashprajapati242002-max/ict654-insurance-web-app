@@ -1,91 +1,77 @@
-"""Generate er-diagram.svg for PolicyNest.
-Existing collections come from backend/src/models in the team's app; NEW ones are the
-capstone additions. Run: python3 docs/design/src/er_diagram.py, then node docs/design/src/render.js er-"""
+"""Generate er-diagram.svg from the Mongoose models (server/src/models).
+Run: python3 docs/design/src/er_diagram.py  (then render.js turns it into PNG)."""
 import os
-CW, BW = 372, 330           # column pitch, box width
-X0, Y0 = 40, 120
-ROWS_Y = [Y0, 560, 1010, 1380]
-W, H = 40 + CW * 5, 1700
-NEW = {'Insurer', 'Lead', 'Consent', 'AuditLog', 'ImportBatch'}
-# name: (col, row, collection, fields[(name, type, key)])
+W, H = 1500, 1130
+BW = 300
 ENT = {
- 'Contact':  (0, 0, 'contacts', [('_id','ObjectId','PK'),('name · phone','String, required',''),('email','String',''),('policyType','String',''),('message','String, required',''),('status','new | contacted | closed','')]),
- 'Consent':  (1, 0, 'consents', [('_id','ObjectId','PK'),('customerId','→ Customer','FK'),('channel','phone | sms | email',''),('status','granted | withdrawn',''),('source · note','String',''),('recordedBy','→ User','FK'),('at','Date','IX')]),
- 'Customer': (2, 0, 'customers', [('_id','ObjectId','PK'),('name','String, required',''),('phone','String, required (+61)',''),('email','String, lower',''),('dob · address','Date · String',''),('groupCode','family group key','IX'),('notes','String',''),('createdBy','→ User','FK'),('name+phone+email','text index','IX')]),
- 'Lead':     (3, 0, 'leads', [('_id','ObjectId','PK'),('customerId','→ Customer','FK'),('groupCode','String',''),('rule','renewal | cross-sell | lapsed | enquiry','UK'),('ruleKey','unique with rule','UK'),('reasons[]','String',''),('score','0–100','IX'),('scoreBreakdown[]','factor, points, reason','EMB'),('status','new | assigned | contacted | won | lost',''),('assignedTo','→ User','FK'),('outcome','result, note, at, by','EMB')]),
- 'Insurer':  (4, 0, 'insurers', [('_id','ObjectId','PK'),('name','String, unique (AU brand)','UK'),('lines[]','health | motor | life | pa | home | sme',''),('aliases[]','register spellings',''),('active','Boolean','')]),
- 'GroupDocument': (0, 1, 'groupdocuments', [('_id','ObjectId','PK'),('groupCode','String, upper','IX'),('name','String, required',''),('dept','general | health | motor… ',''),('url · publicId','Cloudinary file',''),('policyId','→ Policy (optional)','FK'),('uploadedBy','→ User','FK')]),
- 'Claim':    (1, 1, 'claims', [('_id','ObjectId','PK'),('customerId','→ Customer, required','FK'),('policyId','→ Policy, required','FK'),('claimType','String, required',''),('dateOfClaim','Date, required',''),('claimAmount','Number (AUD)',''),('status','submitted | under_review | …',''),('notes[]','text, addedBy → User, at','EMB'),('updatedBy','→ User','FK')]),
- 'Policy':   (2, 1, 'policies', [('_id','ObjectId','PK'),('customerId','→ Customer, required','FK'),('type','health | motor | … (AU lines)',''),('company','→ Insurer (was fixed list)','FK'),('policyNumber','String, required','IX'),('vehicleNumber','String (rego)',''),('agentName · code · agency','String',''),('premium · sumInsured','Number (AUD)',''),('startDate · endDate','Date, required','IX'),('documents[]','name, url, publicId','EMB'),('status','active | expired | renewed | cancelled','IX'),('renewalStatus','pending | called | quote_sent | …',''),('renewalNote · notes','String',''),('reminderSent · twoDayAlertSent','Boolean',''),('createdBy','→ User','FK')]),
- 'PolicyQuotation': (3, 1, 'policyquotations', [('_id','ObjectId','PK'),('policyId','→ Policy, required','FK'),('customerId','→ Customer','FK'),('company','String, required',''),('premium · sumInsured','Number (AUD)',''),('commissionRate','% ',''),('commissionAmount','auto-calculated',''),('selected','Boolean',''),('createdBy','→ User','FK')]),
- 'Contest':  (4, 1, 'contests', [('_id','ObjectId','PK'),('name','String, required',''),('startDate · endDate','Date',''),('status','active | completed',''),('targetPremium','Number',''),('createdBy','→ User','FK')]),
- 'ImportBatch': (0, 2, 'importbatches', [('_id','ObjectId','PK'),('fileName','String (file not kept)',''),('uploadedBy','→ User','FK'),('summary','counts',''),('issues[]','sheet, row, field, message','EMB')]),
- 'Collection': (1, 2, 'collections', [('_id','ObjectId','PK'),('customerId','→ Customer, required','FK'),('policyId','→ Policy, required','FK'),('amount · dueAmount','Number (AUD)',''),('mode','cash | card | BPAY | transfer',''),('date','Date',''),('status','pending | received | partial | overdue',''),('reference · notes','String',''),('collectedBy','→ User','FK')]),
- 'DailyLog': (2, 2, 'dailylogs', [('_id','ObjectId','PK'),('userId','→ User, required','FK'),('date','YYYY-MM-DD (unique with user)','UK'),('callsAttended','Number',''),('activities[]','time, action, note','EMB')]),
- 'Commission': (3, 2, 'commissions', [('_id','ObjectId','PK'),('policyId','→ Policy, required','FK'),('customerId','→ Customer, required','FK'),('policy snapshot','number, type, premium, dates',''),('company · customerName','String (snapshot)',''),('commissionType','agent | ado | contest | standard',''),('contestId','→ Contest','FK'),('percent · amount','Number',''),('status','pending | paid',''),('createdBy','→ User','FK')]),
- 'AuditLog': (4, 2, 'auditlogs', [('_id','ObjectId','PK'),('at','Date','IX'),('user','→ User','FK'),('action','view | create | update | delete',''),('entity · entityId','any collection','IX'),('summary · ip','String','')]),
- 'Reminder': (1, 3, 'reminders', [('_id','ObjectId','PK'),('userId','→ User, required','FK'),('title','String, required',''),('dueDate · dueTime','String',''),('customerName · phone','String',''),('priority','low | medium | high',''),('done','Boolean','')]),
- 'User':     (2, 3, 'users', [('_id','ObjectId','PK'),('name','String, required',''),('email','String, unique','UK'),('passwordHash','bcrypt, 12 rounds',''),('role','owner | manager | renewal_ | collection_ | claim_employee',''),('isActive','Boolean',''),('lastLogin','Date','')]),
- 'Escalation': (3, 3, 'escalations', [('_id','ObjectId','PK'),('fromUser','→ User, required','FK'),('toRole','manager | owner | all',''),('type','not_convinced | follow_up | callback …',''),('customerName · phone','String',''),('note · resolvedNote','String',''),('status','pending | seen | resolved',''),('resolvedBy','→ User','FK')]),
+ # name: (x, y, collection, [(field, type, key)], colour)
+ 'Family':   (40, 110, 'families', [('_id', 'ObjectId', 'PK'), ('code', 'String, unique, upper', 'UK'), ('name', 'String', ''), ('notes', 'String', ''), ('createdAt / updatedAt', 'Date', '')]),
+ 'Customer': (420, 110, 'customers', [('_id', 'ObjectId', 'PK'), ('family', '→ Family', 'FK'), ('title', 'String', ''), ('fullName', 'String, required', ''), ('nameKey', 'String (matching)', 'IX'), ('isBusiness', 'Boolean', ''), ('phones[]', 'raw, e164, display, type, valid, note', 'EMB'), ('email', 'String, lower', ''), ('referrerCode · agency', 'String', ''), ('notes · flags[]', 'String', ''), ('mergedInto', '→ Customer', 'FK'), ('active', 'Boolean', '')]),
+ 'Consent':  (800, 110, 'consents', [('_id', 'ObjectId', 'PK'), ('customer', '→ Customer, required', 'FK'), ('channel', 'phone | sms | email', ''), ('status', 'granted | withdrawn', ''), ('source · note', 'String', ''), ('recordedBy', '→ User', 'FK'), ('at', 'Date', 'IX')]),
+ 'Lead':     (1160, 110, 'leads', [('_id', 'ObjectId', 'PK'), ('customer', '→ Customer, required', 'FK'), ('family', '→ Family', 'FK'), ('rule', 'RENEWAL_DUE | CROSS_SELL_GAP | LAPSED | FAMILY_UPSELL', 'UK'), ('ruleKey', 'String (unique with rule)', 'UK'), ('title · reasons[]', 'String', ''), ('suggestedLine', 'String', ''), ('score', 'Number 0–100', 'IX'), ('scoreBreakdown[]', 'factor, points, reason', 'EMB'), ('requiresConsent', 'Boolean', ''), ('status', 'new | assigned | contacted | won | lost | closed', ''), ('assignedTo', '→ User', 'FK'), ('outcome', 'result, note, at, by → User', 'EMB'), ('activity[]', 'at, byName, action, note', 'EMB')]),
+ 'Insurer':  (40, 560, 'insurers', [('_id', 'ObjectId', 'PK'), ('name', 'String, unique (brand)', 'UK'), ('legalName', 'String', ''), ('lines[]', 'HEALTH | MOTOR | LIFE_PA | SME | HOME', ''), ('aliases[]', 'register spellings, upper', ''), ('website · contactPhone', 'String', ''), ('active', 'Boolean', '')]),
+ 'Policy':   (420, 560, 'policies', [('_id', 'ObjectId', 'PK'), ('customer', '→ Customer, required', 'FK'), ('family', '→ Family', 'FK'), ('product', '→ Product', 'FK'), ('productRaw · line · tier', 'String', ''), ('insurer', '→ Insurer', 'FK'), ('insurerRaw', 'String (as in register)', ''), ('insurerMatch', 'exact | fuzzy | unmapped | blank | manual', ''), ('vehicle', 'String, upper', ''), ('premium', 'Number (AUD / year)', ''), ('lastRenewalMonth', 'Date', ''), ('status', 'active | lapsed | cancelled | superseded', 'IX'), ('remarks[] · flags[]', 'String', ''), ('importKey', 'String, unique sparse', 'UK'), ('source', 'batch → ImportBatch, sheet, row', 'FK')]),
+ 'Renewal':  (800, 560, 'renewals', [('_id', 'ObjectId', 'PK'), ('policy', '→ Policy, required', 'FK'), ('customer', '→ Customer, required', 'FK'), ('family', '→ Family', 'FK'), ('dueDate', 'Date, required', 'IX'), ('status', 'upcoming | contacted | quoted | renewed | lapsed', 'IX'), ('assignedTo', '→ User', 'FK'), ('assignedToName/Date', 'register name, Date', ''), ('premium · previousPremium', 'Number (AUD)', ''), ('remindersDone[]', 'Number: 30, 14, 7', ''), ('history[]', 'at, by → User, action, from, to, note', 'EMB'), ('flags[]', 'String', '')]),
+ 'User':     (1160, 640, 'users', [('_id', 'ObjectId', 'PK'), ('name', 'String, required', ''), ('email', 'String, unique, lower', 'UK'), ('passwordHash', 'bcrypt, select: false', ''), ('role', 'admin | staff', ''), ('active', 'Boolean', ''), ('registerAliases[]', 'GIVEN TO names', ''), ('failedLogins · lockUntil', 'lockout, select: false', ''), ('lastLoginAt', 'Date', '')]),
+ 'Product':  (40, 870, 'products', [('_id', 'ObjectId', 'PK'), ('code', 'String, unique, upper', 'UK'), ('name', 'String, required', ''), ('line', 'HEALTH | MOTOR | LIFE_PA | SME | HOME', ''), ('aliases[]', 'cleaned register labels', ''), ('active', 'Boolean', '')]),
+ 'ImportBatch': (420, 940, 'importbatches', [('_id', 'ObjectId', 'PK'), ('fileName', 'String', ''), ('uploadedBy', '→ User', 'FK'), ('summary', 'Mixed (counts)', ''), ('issues[]', 'sheet, row, field, message, level', 'EMB')]),
+ 'AuditLog': (800, 950, 'auditlogs', [('_id', 'ObjectId', 'PK'), ('at', 'Date', 'IX'), ('user', '→ User', 'FK'), ('userName · action', 'String', ''), ('entity · entityId', 'String (any collection)', 'IX'), ('summary · ip', 'String', '')]),
 }
 ROW, HEAD = 19, 34
-def geo(n):
-    c, r, _, f = ENT[n]
-    return X0 + c * CW, ROWS_Y[r], BW, HEAD + ROW * len(f) + 8
+def box(name):
+    x, y, coll, fields = ENT[name]
+    return x, y, BW, HEAD + ROW * len(fields) + 8
 COL = {'PK': '#b45309', 'FK': '#0f766e', 'UK': '#7c3aed', 'IX': '#64748b', 'EMB': '#2563eb'}
-o = []
-o.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Inter, Segoe UI, Arial, sans-serif"><rect width="100%" height="100%" fill="#fff"/>')
-o.append('<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>')
-o.append('<text x="40" y="46" font-size="26" font-weight="700" fill="#1a2d70">PolicyNest database schema (ER diagram)</text>')
-o.append('<text x="40" y="74" font-size="14" fill="#334155">MongoDB. Navy headers: collections already in the team’s app (backend/src/models). Orange headers: capstone additions. Every “→” field is a reference; lines show the main ones with cardinality. Gantt 2.3</text>')
-def clip(n, tx, ty):
-    x, y, w, h = geo(n); cx, cy = x + w / 2, y + h / 2
-    dx, dy = tx - cx, ty - cy
-    s = min(abs((w / 2) / dx) if dx else 9e9, abs((h / 2) / dy) if dy else 9e9)
-    return cx + dx * s, cy + dy * s
-def link(a, b, la='N', lb='1', dash=False):
-    xa, ya, wa, ha = geo(a); xb, yb, wb, hb = geo(b)
-    ca, cb = (xa + wa / 2, ya + ha / 2), (xb + wb / 2, yb + hb / 2)
-    p1, p2 = clip(a, *cb), clip(b, *ca)
-    o.append(f'<line x1="{p1[0]:.0f}" y1="{p1[1]:.0f}" x2="{p2[0]:.0f}" y2="{p2[1]:.0f}" stroke="#475569" stroke-width="1.6" {"stroke-dasharray=\"6 4\"" if dash else ""} marker-end="url(#ar)"/>')
-    o.append(f'<text x="{p1[0]+6:.0f}" y="{p1[1]-6:.0f}" font-size="13" font-weight="700" fill="#0f172a">{la}</text>')
-    o.append(f'<text x="{p2[0]+6:.0f}" y="{p2[1]-8:.0f}" font-size="13" font-weight="700" fill="#0f172a">{lb}</text>')
-for a, b, *rest in [('Policy','Customer'),('Lead','Customer'),('Consent','Customer'),('Claim','Policy'),('PolicyQuotation','Policy'),
-                    ('Collection','Policy'),('Commission','Policy'),('Commission','Contest','N','0..1'),('DailyLog','User'),
-                    ('Reminder','User'),('Escalation','User'),('Policy','Insurer','N','1',True),('Lead','Insurer','N','0..1',True)]:
-    if (a, b) == ('Lead', 'Insurer'): continue
-    if (a, b) == ('Policy', 'Insurer'):
-        # route above the Lead box
-        px, py, pw, ph = geo('Policy'); ix, iy, iw, ih = geo('Insurer')
-        o.append(f'<path d="M{px+pw-40},{py} L{px+pw-40},{py-30} L{ix+iw/2},{py-30} L{ix+iw/2},{iy+ih}" fill="none" stroke="#475569" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>')
-        o.append(f'<text x="{px+pw-34}" y="{py-8}" font-size="13" font-weight="700">N</text><text x="{ix+iw/2+6}" y="{iy+ih+18}" font-size="13" font-weight="700">1</text>')
-        continue
-    link(a, b, *rest)
-for n, (c, r, coll, fields) in ENT.items():
-    x, y, w, h = geo(n); head = '#c2410c' if n in NEW else '#1a2d70'
-    o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#fff" stroke="{"#c2410c" if n in NEW else "#334155"}" stroke-width="1.5" {"stroke-dasharray=\"7 3\"" if n in NEW else ""}/>')
-    o.append(f'<path d="M{x},{y+8} a8,8 0 0 1 8,-8 h{w-16} a8,8 0 0 1 8,8 v{HEAD-8} h-{w} z" fill="{head}"/>')
-    o.append(f'<text x="{x+12}" y="{y+22}" font-size="15.5" font-weight="700" fill="#fff">{n}{" (NEW)" if n in NEW else ""}</text>')
-    o.append(f'<text x="{x+w-12}" y="{y+22}" font-size="11.5" fill="#e0e7ff" text-anchor="end">{coll}</text>')
+out = []
+o = out.append
+o(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Inter, Segoe UI, Arial, sans-serif">')
+o('<rect width="100%" height="100%" fill="#fff"/>')
+o('<text x="40" y="44" font-size="24" font-weight="700" fill="#134e4a">PolicyNest database schema (ER diagram)</text>')
+o('<text x="40" y="68" font-size="13" fill="#334155">MongoDB, 11 collections, generated from server/src/models. Arrows point from the referencing field to the referenced collection; labels give cardinality. Gantt 2.3</text>')
+# relationships: (from, to, label at from-end, label at to-end, path points)
+def edge(pts, a, b, dash=False):
+    d = 'M' + ' L'.join(f'{px},{py}' for px, py in pts)
+    o(f'<path d="{d}" fill="none" stroke="#475569" stroke-width="1.5" {"stroke-dasharray=\"5 4\"" if dash else ""} marker-end="url(#ar)"/>')
+    (x1, y1), (x2, y2) = pts[0], pts[-1]
+    o(f'<text x="{x1+5}" y="{y1-5}" font-size="12" font-weight="700" fill="#0f172a">{a}</text>')
+    o(f'<text x="{x2+5}" y="{y2-6}" font-size="12" font-weight="700" fill="#0f172a">{b}</text>')
+o('<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>')
+fx, fy, fw, fh = box('Family'); cx, cy, cw, ch = box('Customer')
+edge([(cx, cy + 60), (fx + fw, cy + 60)], 'N', '1')                       # customer -> family
+x, y, w, h = box('Consent'); edge([(x, y + 60), (cx + cw, y + 60)], 'N', '1')  # consent -> customer
+lx, ly, lw, lh = box('Lead')
+edge([(lx + 40, ly), (lx + 40, 92), (cx + cw - 40, 92), (cx + cw - 40, cy)], 'N', '1')  # lead -> customer
+px, py, pw, ph = box('Policy')
+edge([(px + 150, py), (cx + 150, cy + ch)], 'N', '1')                      # policy -> customer
+ix, iy, iw, ih = box('Insurer'); edge([(px, py + 120), (ix + iw, py + 120)], 'N', '1')  # policy -> insurer
+prx, pry, prw, prh = box('Product'); edge([(px, py + 220), (px - 40, py + 220), (px - 40, pry + 40), (prx + prw, pry + 40)], 'N', '1')
+rx, ry, rw, rh = box('Renewal'); edge([(rx, ry + 80), (px + pw, ry + 80)], 'N', '1')    # renewal -> policy
+ux, uy, uw, uh = box('User')
+edge([(rx + rw, ry + 170), (ux, ry + 170)], 'N', '0..1')                    # renewal assignedTo -> user
+edge([(lx + 150, ly + lh), (ux + 150, uy)], 'N', '0..1')                   # lead assignedTo -> user
+bx, by, bw, bh = box('ImportBatch'); edge([(px + 150, py + ph), (bx + 150, by)], 'N', '0..1', dash=True)  # policy.source.batch
+ax, ay, aw, ah = box('AuditLog'); edge([(ax + aw, ay + 60), (ux + 30, ay + 60), (ux + 30, uy + uh)], 'N', '0..1')
+for name, (x, y, coll, fields) in ENT.items():
+    _, _, w, h = box(name)
+    o(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#fff" stroke="#334155" stroke-width="1.4"/>')
+    o(f'<path d="M{x},{y+8} a8,8 0 0 1 8,-8 h{w-16} a8,8 0 0 1 8,8 v{HEAD-8} h-{w} z" fill="#134e4a"/>')
+    o(f'<text x="{x+12}" y="{y+22}" font-size="15" font-weight="700" fill="#fff">{name}</text>')
+    o(f'<text x="{x+w-12}" y="{y+22}" font-size="11.5" fill="#ccfbf1" text-anchor="end">{coll}</text>')
     for i, (f, t, k) in enumerate(fields):
         yy = y + HEAD + 15 + i * ROW
-        if k: o.append(f'<text x="{x+9}" y="{yy}" font-size="9.5" font-weight="700" fill="{COL[k]}">{k}</text>')
-        o.append(f'<text x="{x+40}" y="{yy}" font-size="12" font-weight="600" fill="#0f172a">{f}</text>')
-        t = t.replace('&', '&amp;'); t = t if len(t) <= 30 else t[:29] + '…'
-        o.append(f'<text x="{x+w-10}" y="{yy}" font-size="10.5" fill="#475569" text-anchor="end">{t}</text>')
-# family group note + legend
-gx, gy = X0, ROWS_Y[3]
-o.append(f'<rect x="{gx}" y="{gy}" width="{BW}" height="200" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 4"/>')
-o.append(f'<text x="{gx+12}" y="{gy+24}" font-size="14" font-weight="700" fill="#0f172a">Family group (groupCode)</text>')
-for i, line in enumerate(['Not its own collection: the register’s', 'GROUP CODE is stored on each customer', 'and on group documents. The Family', 'Groups screen aggregates customers,', 'policies and documents by this code,', 'so one family can hold policies with', 'many insurers and departments.']):
-    o.append(f'<text x="{gx+12}" y="{gy+48+i*20}" font-size="12" fill="#334155">{line}</text>')
-lx, ly = X0 + 4 * CW, ROWS_Y[3]
-o.append(f'<rect x="{lx}" y="{ly}" width="{BW}" height="200" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>')
-o.append(f'<text x="{lx+12}" y="{ly+24}" font-size="14" font-weight="700" fill="#0f172a">Key</text>')
-for i, (k, d) in enumerate([('PK','primary key'),('FK','reference (ObjectId ref)'),('UK','unique index'),('IX','index for queries'),('EMB','embedded sub-documents')]):
-    o.append(f'<text x="{lx+12}" y="{ly+48+i*20}" font-size="10" font-weight="700" fill="{COL[k]}">{k}</text><text x="{lx+48}" y="{ly+48+i*20}" font-size="12" fill="#334155">{d}</text>')
-o.append(f'<text x="{lx+12}" y="{ly+160}" font-size="11.5" fill="#475569">Dashed line: optional or new link.</text>')
-o.append(f'<text x="{lx+12}" y="{ly+180}" font-size="11.5" fill="#475569">createdBy → User lines left out for clarity.</text>')
-o.append('</svg>')
-open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'er-diagram.svg'), 'w').write('\n'.join(o))
+        if k:
+            o(f'<text x="{x+10}" y="{yy}" font-size="9.5" font-weight="700" fill="{COL[k]}">{k}</text>')
+        o(f'<text x="{x+40}" y="{yy}" font-size="12" font-weight="600" fill="#0f172a">{f}</text>')
+        t = t.replace('→', '→').replace('&', '&amp;')
+        o(f'<text x="{x+w-10}" y="{yy}" font-size="10.5" fill="#475569" text-anchor="end">{t if len(t) < 34 else t[:32] + "…"}</text>')
+# legend
+lx0, ly0 = 1220, 960
+o(f'<rect x="{lx0}" y="{ly0}" width="250" height="150" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>')
+o(f'<text x="{lx0+12}" y="{ly0+22}" font-size="13" font-weight="700" fill="#0f172a">Key</text>')
+for i, (k, d) in enumerate([('PK', 'primary key'), ('FK', 'reference (ObjectId ref)'), ('UK', 'unique index'), ('IX', 'index for queries'), ('EMB', 'embedded sub-documents')]):
+    o(f'<text x="{lx0+12}" y="{ly0+44+i*19}" font-size="10" font-weight="700" fill="{COL[k]}">{k}</text><text x="{lx0+46}" y="{ly0+44+i*19}" font-size="12" fill="#334155">{d}</text>')
+o(f'<text x="{lx0+12}" y="{ly0+142}" font-size="11" fill="#475569">Dashed: optional link · … = enum cut</text>')
+o('</svg>')
+here = os.path.dirname(os.path.abspath(__file__))
+open(os.path.join(here, 'er-diagram.svg'), 'w').write('\n'.join(out))
 print('ok')

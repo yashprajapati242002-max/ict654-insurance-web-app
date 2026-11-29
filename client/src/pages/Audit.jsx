@@ -32,7 +32,7 @@ export default function Audit() {
               {data.entries.map((e) => (
                 <tr key={e._id}>
                   <td className="whitespace-nowrap">{formatDateTime(e.at)}</td><td>{e.userName || '—'}</td><td><Badge>{e.action}</Badge></td>
-                  <td className="text-xs">{e.entity}<span className="block font-mono text-slate-400">{e.entityId}</span></td><td className="text-sm">{e.summary}</td>
+                  <td className="text-xs">{e.entity}<span className="block font-mono text-slate-500">{e.entityId}</span></td><td className="text-sm">{e.summary}</td>
                 </tr>
               ))}
             </tbody>
