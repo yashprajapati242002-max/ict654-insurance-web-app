@@ -3,13 +3,6 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
-// Public pages
-import PublicLayout from './components/public/PublicLayout';
-import HomePage from './pages/public/HomePage';
-const ProductPage = lazy(() => import('./pages/public/ProductPage'));
-const AboutPage = lazy(() => import('./pages/public/AboutPage'));
-const ContactPage = lazy(() => import('./pages/public/ContactPage'));
-
 // Admin pages
 import AdminLayout from './components/admin/AdminLayout';
 import LoginPage from './pages/admin/LoginPage';
@@ -73,13 +66,7 @@ export default function App() {
         />
         <Suspense fallback={<Spinner />}>
           <Routes>
-            {/* Public Routes */}
-            <Route path="/" element={<PublicLayout />}>
-              <Route index element={<HomePage />} />
-              <Route path="products/:type" element={<ProductPage />} />
-              <Route path="about" element={<AboutPage />} />
-              <Route path="contact" element={<ContactPage />} />
-            </Route>
+            <Route path="/" element={<Navigate to="/admin" replace />} />
 
             {/* Admin Routes */}
             <Route path="/admin/login" element={<LoginPage />} />
@@ -137,7 +124,7 @@ export default function App() {
               } />
             </Route>
 
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>
         </Suspense>
       </AuthProvider>

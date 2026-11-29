@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Unit: phone, dates, similarity, insurer/product matching, importer, duplicates, scoring, lead rules, fairness | Jest | `server/tests/unit` | No |
 | API integration: auth and lockout, staff roles, customers, policies and renewal tabs, renewing, commissions, claims, collections, imports, duplicates, leads, consent, enquiries, dashboard, audit | Jest + Supertest | `server/tests/integration` | Yes: mongodb-memory-server locally, a MongoDB 8 service in CI (`MONGODB_TEST_URI`) |
-| UI: en-AU formatting and phone links, login page, public website (Australian content and team) | Vitest + React Testing Library | `client/tests` | No |
+| UI: en-AU formatting and phone links, login page | Vitest + React Testing Library | `client/tests` | No |
 
 Test spreadsheets are built in memory by `server/tests/helpers/workbook.js`, copying the layout and the mistakes of the real register, so no spreadsheet is ever committed.
 

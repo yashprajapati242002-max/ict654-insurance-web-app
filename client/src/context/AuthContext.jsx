@@ -8,11 +8,6 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Only check the session on admin pages, so the public site never calls the API
-    if (!window.location.pathname.startsWith('/admin')) {
-      setLoading(false);
-      return;
-    }
     api.get('/auth/me')
       .then((res) => setUser(res.data.user))
       .catch(() => setUser(null))

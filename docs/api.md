@@ -37,7 +37,7 @@ Responses are `{ "success": true, "data": ... }`. Errors are `{ "success": false
 | `GET/POST /reminders` · `PUT/DELETE /reminders/:id` | logged in | Personal call-back reminders |
 | `GET/POST /escalations` · `GET /escalations/count` · `PUT /escalations/:id` | logged in | Escalations to a manager |
 | `GET /daily-logs/today` · `PATCH /daily-logs/calls` · `POST /daily-logs/activity` · `GET /daily-logs/team` | logged in | Staff daily work log |
-| `POST /contact` | anyone (rate limited) | Website enquiry, with optional marketing consent |
+| `POST /contact` | anyone (rate limited) | Enquiry from an outside form, with optional marketing consent |
 | `GET /contact` · `PUT /contact/:id` | managers | Enquiries |
 | `POST /imports/preview` (multipart `file`) | managers | Parse only: summary, issues, sample |
 | `POST /imports` · `GET /imports` · `GET /imports/:id` · `GET /imports/:id/issues.csv` | managers | Import and history |

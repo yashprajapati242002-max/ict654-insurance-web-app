@@ -16,7 +16,6 @@ PolicyNest is a web application for a third-party insurance intermediary that pl
 
 | Area | Features |
 |---|---|
-| Public website | Home, product pages for each department, about us, contact form with marketing consent |
 | Login and roles | JWT login in an httpOnly cookie, five roles (owner, manager, renewal, collection and claim staff), lockout after 5 failed attempts, staff account management |
 | Customers and groups | Customers grouped by the register's group code, cleaned names and +61 phone numbers, search, group documents, near-duplicate detection and merge |
 | Insurers and products | 28 Australian insurers with the spelling variants found in the register, 26 products in 5 lines, admin-editable |
@@ -52,7 +51,7 @@ npm run dev                   # http://localhost:4000
 # 2. Web app (second terminal)
 cd client
 npm install
-npm run dev                   # http://localhost:5173 (proxies /api to the server)
+npm run dev                   # http://localhost:5173 opens the staff login (proxies /api to the server)
 ```
 
 Demo logins created by the seed (development only, change them in `.env`):
@@ -82,7 +81,7 @@ CI runs all of these on every pull request, plus `npm audit` and a check that no
 
 | Folder | Contents |
 |---|---|
-| `client/` | React frontend (`src/pages/public`, `src/pages/admin`, `src/components`, `src/utils` for the API client and en-AU formatting) |
+| `client/` | React frontend (`src/pages/admin`, `src/components`, `src/utils` for the API client and en-AU formatting) |
 | `server/` | Express API: `src/models`, `src/routes`, `src/services` (import, matching, duplicates, leads, scoring, commissions, expiry), `tests/` |
 | `data/` | **Fake** Australian development data only |
 | `docs/` | Architecture and schema, sprint plan, API reference, testing and deployment notes |

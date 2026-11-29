@@ -5,8 +5,8 @@
 ```
  Browser (React + Vite + Tailwind)          Node.js API (Express)                    MongoDB
  ┌───────────────────────────────┐  HTTPS  ┌──────────────────────────────────┐    ┌────────────────┐
- │ Public website · enquiry form │ ──────► │ Helmet · CORS · rate limits       │    │ users          │
- │ Dashboard · My Desk · Renewals│ cookie  │ JWT auth (httpOnly cookie)        │ ─► │ customers      │
+ │ Staff login · Dashboard       │ ──────► │ Helmet · CORS · rate limits       │    │ users          │
+ │ My Desk · Renewals · Policies │ cookie  │ JWT auth (httpOnly cookie)        │ ─► │ customers      │
  │ Groups · Customers · Claims   │ ◄────── │ Role checks (5 roles)             │    │ policies       │
  │ Collections · Commission      │  JSON   │ Routes → services → Mongoose      │    │ claims         │
  │ Leads · Import · Audit log    │         │ Services: importer, matching,     │    │ collections    │

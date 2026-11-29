@@ -92,10 +92,6 @@ export default function AdminLayout() {
 
       {/* Bottom Actions */}
       <div className="p-3 border-t border-gray-100 space-y-1">
-        <a href="/" target="_blank" rel="noopener noreferrer"
-          className="sidebar-link text-sm">
-          <span>🌐</span><span className="font-medium text-sm">View Website</span>
-        </a>
         <button onClick={handleLogout}
           className="sidebar-link text-red-600 hover:bg-red-50 hover:text-red-700 w-full text-left">
           <span>🚪</span><span className="font-medium text-sm">Logout</span>
