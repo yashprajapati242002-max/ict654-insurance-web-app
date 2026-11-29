@@ -24,11 +24,18 @@ async function main() {
   const excel = excelIdx > -1 ? process.argv[excelIdx + 1] : undefined;
   const reset = process.argv.includes('--reset');
   if (firstRun || excel || reset) {
-    const { execFileSync } = require('child_process');
+    const { spawn } = require('child_process');
     const args = [path.join(__dirname, 'seed.js')];
     if (reset) args.push('--reset');
     if (excel) args.push('--excel', excel);
-    execFileSync(process.execPath, args, { stdio: 'inherit', env: process.env });
+    // Run the seed without blocking this process: this process owns MongoDB and
+    // must keep reading its output, or MongoDB stalls and the seed hangs.
+    const code = await new Promise((resolve, reject) => {
+      const child = spawn(process.execPath, args, { stdio: 'inherit', env: process.env });
+      child.on('error', reject);
+      child.on('exit', resolve);
+    });
+    if (code !== 0) throw new Error(`Seed failed (exit code ${code})`);
   }
 
   require('../src/server');
