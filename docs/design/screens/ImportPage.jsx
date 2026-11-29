@@ -41,7 +41,7 @@ export default function ImportPage() {
         <div className="w-11 h-11 rounded-xl bg-green-50 flex items-center justify-center text-2xl">📗</div>
         <div className="mr-auto">
           <div className="font-semibold text-gray-800">ALL_DEPT_FAKE_AU.xlsx</div>
-          <div className="text-xs text-gray-400">1.2 MB · read in memory, the file is never stored</div>
+          <div className="text-xs text-gray-500">1.2 MB · read in memory, the file is never stored</div>
         </div>
         <button className="btn-outline text-sm px-4 py-2">Choose another file</button>
         <button className="btn-primary text-sm px-5 py-2">✓ Confirm Import</button>
@@ -53,7 +53,7 @@ export default function ImportPage() {
           <div key={s.label} className="card">
             <div className={`text-3xl font-heading font-bold stat-number ${s.color}`}>{s.value}</div>
             <div className="text-sm font-medium text-gray-800 mt-1">{s.label}</div>
-            <div className="text-xs text-gray-400 mt-0.5">{s.sub}</div>
+            <div className="text-xs text-gray-500 mt-0.5">{s.sub}</div>
           </div>
         ))}
       </div>
@@ -61,7 +61,7 @@ export default function ImportPage() {
       <div className="grid lg:grid-cols-2 gap-5">
         <div className="card">
           <h2 className="font-heading font-semibold text-brand-800 mb-1">Sheets Found</h2>
-          <p className="text-xs text-gray-400 mb-3">Columns are found by heading, not position.</p>
+          <p className="text-xs text-gray-500 mb-3">Columns are found by heading, not position.</p>
           <div className="space-y-2">
             {SHEETS.map(([n, kind, rows]) => (
               <div key={n} className="flex items-center gap-3 bg-gray-50 rounded-xl px-4 py-2.5">
@@ -76,13 +76,13 @@ export default function ImportPage() {
 
         <div className="card">
           <h2 className="font-heading font-semibold text-brand-800 mb-1">Names We Could Not Match</h2>
-          <p className="text-xs text-gray-400 mb-3">Map once; the alias is reused on every later import.</p>
+          <p className="text-xs text-gray-500 mb-3">Map once; the alias is reused on every later import.</p>
           <div className="space-y-2">
             {UNKNOWN.map(([name, n, kind]) => (
               <div key={name} className="flex items-center gap-3 border border-gray-100 rounded-xl px-4 py-2.5">
                 <span className="font-mono text-sm text-gray-800">“{name}”</span>
-                <span className="text-xs text-gray-400">× {n}</span>
-                <select className="input-field !w-auto !py-1 text-sm ml-auto"><option>Add as {kind.toLowerCase()} alias…</option></select>
+                <span className="text-xs text-gray-500">× {n}</span>
+                <select aria-label={`Map ${name}`} className="input-field !w-auto !py-1 text-sm ml-auto"><option>Add as {kind.toLowerCase()} alias…</option></select>
               </div>
             ))}
           </div>

@@ -32,7 +32,7 @@ const FACTORS = [
 const scoreColor = s => s >= 75 ? 'bg-red-100 text-red-700' : s >= 60 ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-600';
 const statusColor = {
   'New': 'bg-sky-50 text-sky-700', 'Working': 'bg-blue-50 text-blue-700',
-  'Quote sent': 'bg-purple-50 text-purple-700', 'Do not contact': 'bg-gray-100 text-gray-500',
+  'Quote sent': 'bg-purple-50 text-purple-700', 'Do not contact': 'bg-gray-100 text-gray-700',
 };
 
 export default function LeadsPage() {
@@ -55,7 +55,7 @@ export default function LeadsPage() {
         {SOURCES.map(s => (
           <button key={s.key} onClick={() => setActive(s.key)}
             className={`card text-left transition-all hover:shadow-lg relative ${active === s.key ? 'ring-2 ring-brand-700' : ''}`}>
-            {s.isNew && <span className="absolute top-3 right-3 text-[10px] font-bold uppercase bg-orange-100 text-orange-600 px-1.5 py-0.5 rounded">New</span>}
+            {s.isNew && <span className="absolute top-3 right-3 text-[10px] font-bold uppercase bg-orange-100 text-orange-800 px-1.5 py-0.5 rounded">New</span>}
             <div className={`text-xl mb-2 w-9 h-9 ${s.bg} rounded-xl flex items-center justify-center`}>{s.icon}</div>
             <div className={`text-2xl font-heading font-bold ${s.color}`}>{s.count.toLocaleString('en-AU')}</div>
             <div className="text-xs font-medium text-gray-800 mt-1">{s.title}</div>
@@ -67,9 +67,9 @@ export default function LeadsPage() {
         {/* Lead list */}
         <div className="card lg:col-span-2">
           <div className="flex items-center gap-3 mb-4 flex-wrap">
-            <h2 className="font-heading font-semibold text-brand-800 mr-auto">Open Leads <span className="text-gray-400 font-normal text-sm">· sorted by score</span></h2>
+            <h2 className="font-heading font-semibold text-brand-800 mr-auto">Open Leads <span className="text-gray-500 font-normal text-sm">· sorted by score</span></h2>
             {['Status: Open', 'Score: 50+', 'Owner: Anyone'].map(f => (
-              <select key={f} className="input-field !w-auto !py-1.5 text-sm"><option>{f}</option></select>
+              <select key={f} aria-label={f} className="input-field !w-auto !py-1.5 text-sm"><option>{f}</option></select>
             ))}
           </div>
           <table className="w-full">
@@ -85,12 +85,12 @@ export default function LeadsPage() {
                   <td className="px-3 py-3">
                     <div className="flex items-center gap-2">
                       <div className="w-7 h-7 bg-brand-700 rounded-full flex items-center justify-center text-white font-bold text-xs">{l.name[0]}</div>
-                      <div><div className="font-medium text-sm">{l.name}</div><div className="text-xs text-gray-400">{l.phone}</div></div>
+                      <div><div className="font-medium text-sm">{l.name}</div><div className="text-xs text-gray-600">{l.phone}</div></div>
                     </div>
                   </td>
                   <td className="px-3 py-3 text-sm text-gray-600">{l.why}</td>
                   <td className="px-3 py-3 text-sm">
-                    <span className={l.ok ? 'text-green-700' : 'text-red-600'}>{l.ok ? '✓' : '✗'} {l.consent}</span>
+                    <span className={l.ok ? 'text-green-700' : 'text-red-700'}>{l.ok ? '✓' : '✗'} {l.consent}</span>
                   </td>
                   <td className="px-3 py-3 text-sm text-gray-600">{l.owner || '—'}</td>
                   <td className="px-3 py-3"><span className={`text-xs font-semibold px-2 py-1 rounded-full ${statusColor[l.status]}`}>{l.status}</span></td>
@@ -118,10 +118,10 @@ export default function LeadsPage() {
                 <input type="checkbox" className="w-4 h-4" /> Customer agreed to be contacted on this call
               </label>
               <div className="grid grid-cols-2 gap-3">
-                <div><label className="label">Owner</label><select className="input-field text-sm"><option>{lead.owner || 'Unassigned'}</option></select></div>
-                <div><label className="label">Call outcome</label><select className="input-field text-sm"><option>Not called yet</option></select></div>
+                <div><label className="label" htmlFor="lead-owner">Owner</label><select id="lead-owner" className="input-field text-sm"><option>{lead.owner || 'Unassigned'}</option></select></div>
+                <div><label className="label" htmlFor="lead-outcome">Call outcome</label><select id="lead-outcome" className="input-field text-sm"><option>Not called yet</option></select></div>
               </div>
-              <div><label className="label">Note</label><textarea rows={2} className="input-field text-sm" placeholder="What did the customer say?" /></div>
+              <div><label className="label" htmlFor="lead-note">Note</label><textarea id="lead-note" rows={2} className="input-field text-sm" placeholder="What did the customer say?" /></div>
               <div className="flex gap-2">
                 <button className="btn-primary text-sm px-4 py-2 flex-1">Save</button>
                 <button className="btn-outline text-sm px-4 py-2">📞 Call</button>
@@ -136,7 +136,7 @@ export default function LeadsPage() {
                 <li key={txt} className="flex gap-3 text-sm"><span className="w-9 font-bold text-brand-700">{pts}</span><span className="text-gray-600">{txt}</span></li>
               ))}
             </ul>
-            <p className="text-xs text-gray-400 mt-3 border-t border-gray-100 pt-2">Never used: age, gender, postcode, name or cultural background.</p>
+            <p className="text-xs text-gray-500 mt-3 border-t border-gray-100 pt-2">Never used: age, gender, postcode, name or cultural background.</p>
           </div>
         </div>
       </div>
