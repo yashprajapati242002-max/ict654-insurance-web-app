@@ -16,18 +16,20 @@ PolicyNest is a web application for a third-party insurance intermediary that pl
 
 | Area | Features |
 |---|---|
-| Login and roles | JWT login in an httpOnly cookie, admin and staff roles, lockout after 5 failed attempts, staff account management |
-| Customers and families | Customers grouped by the register's group code, cleaned names and +61 phone numbers, search by name/phone/referrer, near-duplicate detection and merge |
+| Public website | Home, product pages for each department, about us, contact form with marketing consent |
+| Login and roles | JWT login in an httpOnly cookie, five roles (owner, manager, renewal, collection and claim staff), lockout after 5 failed attempts, staff account management |
+| Customers and groups | Customers grouped by the register's group code, cleaned names and +61 phone numbers, search, group documents, near-duplicate detection and merge |
 | Insurers and products | 28 Australian insurers with the spelling variants found in the register, 26 products in 5 lines, admin-editable |
 | Excel import | All sheets read by column heading, preview before saving, error report (CSV) with sheet and row, safe to re-import |
-| Policies and renewals | Renewal pipeline (upcoming → contacted → quoted → renewed / lapsed), staff assignment, history, reminders 30, 14 and 7 days before the due date |
+| Policies and renewals | Renewal tabs (7, 15, 30 and 90 days, expired), My Desk for each staff member, call status and history, quotations from several insurers, renew into a new policy, call and email links, daily work log, reminders and escalations |
+| Claims, collections, commission | Claim tracking, premium payments (card, bank transfer, BPAY, direct debit), automatic commission entries for Medibank, NRMA and QBE, insurer contests |
 | Leads | Four rules (unowned renewal, cover gap, lapsed policy, family upsell), explainable scores, fairness check, call outcomes, consent checks |
 | Compliance | Marketing consent records and one-step unsubscribe (Spam Act 2003), audit log of every view and change (APPs) |
-| Dashboards | Renewal funnel, renewals by month, premium by insurer and product line, staff workload, filters by month, insurer and staff |
+| Dashboard | Policies by department, renewals due, premium at risk, claims and collections, staff progress, cross-sell segments |
 
 ## Stack
 
-- **Frontend:** React 19 + Vite + Tailwind CSS 4, React Router, Recharts (`client/`)
+- **Frontend:** React 19 + Vite + Tailwind CSS 3, React Router, Recharts, Axios (`client/`)
 - **Backend:** Node.js 22 + Express 5, Mongoose (`server/`)
 - **Database:** MongoDB (local, Atlas for staging, in-memory or a CI service for tests)
 - **Tests:** Jest + Supertest (API), Vitest + React Testing Library (UI), GitHub Actions CI
@@ -57,12 +59,14 @@ Demo logins created by the seed (development only, change them in `.env`):
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `admin@policynest.test` | `ChangeMe!2026` |
-| Staff | `mitchell@policynest.test`, `cooper@policynest.test`, `julie@policynest.test`, `jin@policynest.test` | `Staff!2026` |
+| Owner (admin) | PolicyNest, `admin@policynest.test` | `ChangeMe!2026` |
+| Manager | Yash Natvarbhai Prajapati, `yash@policynest.test` | `Staff!2026` |
+| Renewal staff | Mohammed Ashraf Ali, `mohammed@policynest.test` | `Staff!2026` |
+| Renewal staff | Abdul Sami Md, `abdulsami@policynest.test` | `Staff!2026` |
 
-The staff accounts carry the names used in the register's GIVEN TO column, so imported renewals are assigned to them automatically.
+Each staff account is linked to names used in the register's GIVEN TO column, so imported renewals are assigned to them automatically. Use `npm run dev:nodb -- --reset` to start again with a clean database.
 
-You can also import the workbook from the app: log in as admin, open **Import Excel**, choose the file, press **Preview**, then **Import**. After importing, open **Leads** and press **Find new leads**.
+You can also import the workbook from the app: log in as the owner or manager, open **Excel Import**, choose the file, press **Preview**, then **Import**. After importing, open **Leads** and press **Find new leads**.
 
 ## Tests
 
@@ -78,8 +82,8 @@ CI runs all of these on every pull request, plus `npm audit` and a check that no
 
 | Folder | Contents |
 |---|---|
-| `client/` | React frontend (`src/pages`, `src/components`, `src/lib` for API and en-AU formatting) |
-| `server/` | Express API: `src/models`, `src/routes`, `src/services` (import, matching, renewals, leads, scoring, dashboard), `tests/` |
+| `client/` | React frontend (`src/pages/public`, `src/pages/admin`, `src/components`, `src/utils` for the API client and en-AU formatting) |
+| `server/` | Express API: `src/models`, `src/routes`, `src/services` (import, matching, duplicates, leads, scoring, commissions, expiry), `tests/` |
 | `data/` | **Fake** Australian development data only |
 | `docs/` | Architecture and schema, sprint plan, API reference, testing and deployment notes |
 
@@ -88,7 +92,7 @@ CI runs all of these on every pull request, plus `npm audit` and a check that no
 - The client's original spreadsheet is **never** committed to this repository. Excel and CSV files are blocked by `.gitignore` and by CI.
 - Development and testing use only the fake Australian dataset generated from the original. Test workbooks are built in memory by the tests.
 - Never paste real customer names, phone numbers, number plates or premiums into code, issues, commits or screenshots.
-- Leads are shown to staff only. PolicyNest never sends messages or calls anyone by itself.
+- Leads are shown to staff only. PolicyNest never sends messages or calls anyone by itself: call, WhatsApp and email buttons open the staff member's own phone or mail app.
 
 ## Workflow
 
