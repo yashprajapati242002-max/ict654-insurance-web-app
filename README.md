@@ -64,7 +64,7 @@ Demo logins created by the seed (development only, change them in `.env`):
 | Renewal staff | Mohammed Ashraf Ali, `mohammed@policynest.test` | `Staff!2026` |
 | Renewal staff | Abdul Sami Md, `abdulsami@policynest.test` | `Staff!2026` |
 
-Each staff account is linked to names used in the register's GIVEN TO column, so imported renewals are assigned to them automatically. Use `npm run dev:nodb -- --reset` to start again with a clean database.
+Each staff account is linked to names used in the register's GIVEN TO column, so imported renewals are assigned to them automatically. Use `npm run dev:nodb -- --reset` to start again with a clean database. In Windows PowerShell, npm drops flags after `--`, so run `node scripts/dev-memory.js --reset --excel "<path to the xlsx>"` from `server/` instead.
 
 You can also import the workbook from the app: log in as the owner or manager, open **Excel Import**, choose the file, press **Preview**, then **Import**. After importing, open **Leads** and press **Find new leads**.
 
